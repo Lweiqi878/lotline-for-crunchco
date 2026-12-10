@@ -4,7 +4,7 @@
 
 Lotline gives the CrunchCo warehouse operator three decisions on native InterSystems Supply Chain Orchestrator data. Find the next safe lot, open the outstanding lines to discuss with a supplier, and follow up on elevated outdoor humidity. The warehouse desk reads directly from IRIS. Its two analytics cubes drive SCO business KPIs, and the weather workflow opens native SCO issues.
 
-![Holiday Rush Desk on a desktop](evidence/desk-desktop-20261207.png)
+![Holiday Rush Desk on a desktop](https://raw.githubusercontent.com/Lweiqi878/lotline-for-crunchco/3112801b5e7f295c6f8d64736839e72b75115a0a/evidence/desk-desktop-20261207.png)
 
 ## Run the isolated demo
 
@@ -50,7 +50,7 @@ The organizer spreadsheet snapshot describes a fictional warehouse on December 1
 
 The queue shares the KPI's order and receipt matching rules. It lists the outstanding lines for a single supplier, oldest due orders first, with original order and line IDs, product, unit, ordered quantity, receipts through the chosen date, and the remaining quantity. A partially received line keeps its exact balance. The read-only desk can show Sam what to ask for when calling the bakery.
 
-![Six outstanding Golden Oven orders opened in the desk](evidence/action-queue-desktop-20261208.png)
+![Six outstanding Golden Oven orders opened in the desk](https://raw.githubusercontent.com/Lweiqi878/lotline-for-crunchco/3112801b5e7f295c6f8d64736839e72b75115a0a/evidence/action-queue-desktop-20261208.png)
 
 ## Respond to outdoor humidity
 
@@ -66,5 +66,5 @@ Development and verification were assisted by OpenAI Codex. The walkthrough and 
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Docker Container Usage | [Compose configuration](compose.yaml) and [steps for trying the warehouse workflow](#run-the-isolated-demo) | + |
+| Docker Container Usage | [Compose configuration](https://github.com/Lweiqi878/lotline-for-crunchco/blob/3112801b5e7f295c6f8d64736839e72b75115a0a/compose.yaml) and [steps for trying the warehouse workflow](https://github.com/Lweiqi878/lotline-for-crunchco#run-the-isolated-demo) | + |
 | Video | [87-second SCO walkthrough with English captions](https://youtu.be/5n-8VoyAldI) | + |
