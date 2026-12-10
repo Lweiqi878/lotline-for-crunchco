@@ -62,8 +62,9 @@ The NWS view uses a separate history for live outdoor observations at Harrisburg
 
 Development and verification were assisted by OpenAI Codex. The walkthrough and screenshots are from the verified evaluation build, labeled Holiday Rush Desk in the application.
 
-## Technology bonus
+## Bonus Table
 
-| Bonus | Evidence | How to verify |
+| Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Docker Container Usage | [Docker Compose configuration](compose.yaml) | Follow the isolated demo instructions above and check the Peppermint Bark lot in the running desk. |
+| Docker Container Usage | [Compose configuration](compose.yaml) and [steps for trying the warehouse workflow](#run-the-isolated-demo) | + |
+| Video | [87-second SCO walkthrough with English captions](https://youtu.be/5n-8VoyAldI) | + |
