@@ -1,0 +1,29 @@
+{
+  "name": "HolidayRushSupplierOnTime",
+  "label": "Supplier orders received in full by promise",
+  "description": "Share of scorable purchase orders due by the CrunchCo snapshot day whose lines were all received in full by the committed or requested delivery date.",
+  "type": "DeepSee",
+  "baseObject": "PurchaseOrder",
+  "status": "Active",
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HolidayRushSuppliers",
+    "kpiMeasure": "Orders",
+    "valueType": "percentage",
+    "baseConditions": [
+      "[Snapshot].[H1].[Day].&[2026-12-11]",
+      "[Warehouse].[H1].[Warehouse ID].&[LOC-WARE-001]",
+      "[Coverage].[H1].[Scorable].&[Scored]"
+    ],
+    "kpiConditions": [
+      "[Outcome].[H1].[Disposition].&[On time]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "supplier",
+        "label": "Supplier",
+        "cubeDimension": "[Supplier].[H1].[Supplier ID]"
+      }
+    ]
+  }
+}

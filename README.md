@@ -1,0 +1,69 @@
+# Lotline for CrunchCo
+
+## TL;DR
+
+Lotline gives the CrunchCo warehouse operator three decisions on native InterSystems Supply Chain Orchestrator data. Find the next safe lot, open the outstanding lines to discuss with a supplier, and follow up on elevated outdoor humidity. The warehouse desk reads directly from IRIS. Its two analytics cubes drive SCO business KPIs, and the weather workflow opens native SCO issues.
+
+![Holiday Rush Desk on a desktop](evidence/desk-desktop-20261207.png)
+
+## Run the isolated demo
+
+Use Docker Compose with Linux amd64 containers, Python 3.11 or newer, and Git. Run the commands from this directory. Reuse the organizer repository if it is already present. The SCO container has no external network, published ports, or mounts.
+
+```text
+git clone https://github.com/isc-chlangle/sc-developer-contest-setup.git ../official-challenge
+git -C ../official-challenge checkout 90f15b90705043aab2cd79092db925acc3604a62
+docker compose up --detach --wait --wait-timeout 120
+```
+
+After the container reports `healthy`, compile the application and load the organizer snapshot into the `SC` namespace. The loader requires the isolated demo container and leaves any existing warehouse data untouched.
+
+```text
+python tools/load_demo.py holiday-rush-demo ../official-challenge/dataset
+python tools/check_native.py holiday-rush-demo ../official-challenge/dataset
+python tools/serve_desk.py holiday-rush-demo
+```
+
+Open the local URL printed by `serve_desk.py`. Choose **Peppermint Bark (8 oz)** with the December 11 scenario date. The next eligible lot expires on January 2, 2027 and has 1,560 units available. Select **Orders still short**, then open **Golden Oven Bakery**. The oldest outstanding line is for 300 Gingerbread House Kits due December 6. Check the replay issue under **Moisture watch** before moving stock. Stop the local desk with Ctrl+C and finish the demo with `docker compose down`.
+
+The installation builds `HolidayRushSuppliers` and `HolidayRushWeather` and registers their KPI definitions through the SCO Analytics API. The check exercises the authenticated routes using temporary readers and validates the results with a separate calculation over the organizer CSVs. The local desk serves the fictional snapshot on a loopback address and uses a temporary, read-only IRIS user. For a shared deployment, configure the authenticated web application behind a TLS web gateway and assign `HolidayRushDeskReader` to the operator accounts.
+
+## Decide what to pick
+
+`GET /holiday-rush/inventory/next-lot/PART001?warehouse=LOC-WARE-001&asOf=2026-12-11`
+
+The warehouse date anchors an inclusive 21-day holding window. On December 11, 2026, the first acceptable expiry date is January 2, 2027. The API orders eligible lots by expiry timestamp and returns the available quantity and source UID. It keeps the physical lot number empty when the source does not provide one. Held stock, missing expiry dates, incompatible reservations, and nonpositive available quantities each have their own count.
+
+## See which orders arrived on time
+
+`GET /holiday-rush/suppliers/performance?warehouse=LOC-WARE-001&asOf=2026-12-11`
+
+The denominator is the number of due, scorable purchase orders placed by the warehouse date. Each line must be delivered in full by its due date. The calculation uses the committed delivery date when available and the requested delivery date otherwise. It combines partial receipts for matching order lines only when the supplier, destination, product, and unit agree. Open orders that are still short appear separately from orders completed late. Due orders with missing or invalid order lines are unscored.
+
+The cube stores the count in each supplier outcome for a warehouse and snapshot day. The installed KPI uses December 11 and `LOC-WARE-001`. `GET /api/SC/scbi/v1/kpi/values/HolidayRushSupplierOnTime?expandDimension=supplier` gives the SCO KPI output, including exact numerators and denominators. The desk endpoint uses these counts to show a rate with one decimal place.
+
+The organizer spreadsheet snapshot describes a fictional warehouse on December 11, 2026. The scenario date is explicit in both endpoints, and the check also uses December 25 to verify date-sensitive behavior. [Organizer dataset](https://openexchange.intersystems.com/package/sc-developer-contest-setup)
+
+## Follow up on a purchase order
+
+`GET /holiday-rush/suppliers/outstanding?supplier=SUP-0002&warehouse=LOC-WARE-001&asOf=2026-12-11`
+
+The queue shares the KPI's order and receipt matching rules. It lists the outstanding lines for a single supplier, oldest due orders first, with original order and line IDs, product, unit, ordered quantity, receipts through the chosen date, and the remaining quantity. A partially received line keeps its exact balance. The read-only desk can show Sam what to ask for when calling the bakery.
+
+![Six outstanding Golden Oven orders opened in the desk](evidence/action-queue-desktop-20261208.png)
+
+## Respond to outdoor humidity
+
+The default replay contains six synthetic observations for the scenario. A reading of at least 80% opens an SCO issue for the warehouse. Later elevated readings reuse the same episode. The episode resets at 75% or below, and the previously opened issue stays available for the operator to resolve after checking indoor conditions. The `HolidayRushPeakOutdoorHumidity` KPI reports the peak from the replay.
+
+The NWS view uses a separate history for live outdoor observations at Harrisburg station KMDT. To collect the latest verified value, run `python tools/collect_weather.py holiday-rush-demo` in another terminal. The replay works offline. A live lookup needs network access from the host, and a value older than three hours is marked stale. [NWS observations](https://api.weather.gov/stations/KMDT/observations/latest)
+
+## Development and evidence
+
+Development and verification were assisted by OpenAI Codex. The walkthrough and screenshots are from the verified evaluation build, labeled Holiday Rush Desk in the application.
+
+## Technology bonus
+
+| Bonus | Evidence | How to verify |
+| --- | --- | --- |
+| Docker Container Usage | [Docker Compose configuration](compose.yaml) | Follow the isolated demo instructions above and check the Peppermint Bark lot in the running desk. |

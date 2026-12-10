@@ -1,0 +1,9 @@
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community@sha256:6ff41ba17da63807b29f680dda4e1141ec0862ccd3ba14bde7c702115693906a
+    container_name: holiday-rush-demo
+    labels:
+      org.codex.task: holiday-rush-desk-1207
+    network_mode: none
+    cpus: 3.0
+    mem_limit: 5g

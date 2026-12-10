@@ -1,0 +1,253 @@
+{
+  "verification": {
+    "verified_utc": "2026-12-07T11:20:31.1200176Z",
+    "fresh": true,
+    "isolated_network": true,
+    "first": {
+      "fixtureSha256": "80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82",
+      "counts": {
+        "Location": 17,
+        "Product": 24,
+        "Supplier": 6,
+        "ProductInventory": 120,
+        "PurchaseOrder": 1510,
+        "PurchaseOrderLine": 2974,
+        "SupplyShipment": 1777,
+        "SupplyShipmentLine": 2786
+      },
+      "nativeKpis": [
+        "HolidayRushSupplierOnTime",
+        "HolidayRushPeakOutdoorHumidity"
+      ],
+      "scenarioWeather": {
+        "readings": 6,
+        "newAlerts": 1
+      }
+    },
+    "repeat": {
+      "fixtureSha256": "80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82",
+      "counts": {
+        "Location": 17,
+        "Product": 24,
+        "Supplier": 6,
+        "ProductInventory": 120,
+        "PurchaseOrder": 1510,
+        "PurchaseOrderLine": 2974,
+        "SupplyShipment": 1777,
+        "SupplyShipmentLine": 2786
+      },
+      "nativeKpis": [
+        "HolidayRushSupplierOnTime",
+        "HolidayRushPeakOutdoorHumidity"
+      ],
+      "scenarioWeather": {
+        "readings": 6,
+        "newAlerts": 0
+      }
+    },
+    "native": {
+      "anonymous_health_http": 401,
+      "authorized_health_http": 200,
+      "bad_request_checks": 3,
+      "inventory_decisions": 48,
+      "synthetic_inventory_boundary_rows": 10,
+      "supplier_rollups": 12,
+      "supplier_snapshot": [
+        {
+          "supplierId": "SUP-0001",
+          "supplierName": "North Pole Confections",
+          "dueOrders": 237,
+          "scoredOrders": 237,
+          "onTimeOrders": 219,
+          "deliveredLate": 14,
+          "stillIncomplete": 4,
+          "unscored": 0,
+          "onTimePercent": 92.4
+        },
+        {
+          "supplierId": "SUP-0002",
+          "supplierName": "Golden Oven Bakery",
+          "dueOrders": 221,
+          "scoredOrders": 221,
+          "onTimeOrders": 128,
+          "deliveredLate": 87,
+          "stillIncomplete": 6,
+          "unscored": 0,
+          "onTimePercent": 57.9
+        },
+        {
+          "supplierId": "SUP-0003",
+          "supplierName": "Cocoa Ridge Chocolatiers",
+          "dueOrders": 209,
+          "scoredOrders": 209,
+          "onTimeOrders": 178,
+          "deliveredLate": 23,
+          "stillIncomplete": 8,
+          "unscored": 0,
+          "onTimePercent": 85.2
+        },
+        {
+          "supplierId": "SUP-0004",
+          "supplierName": "Harvest Hollow Nut Co.",
+          "dueOrders": 195,
+          "scoredOrders": 195,
+          "onTimeOrders": 173,
+          "deliveredLate": 14,
+          "stillIncomplete": 8,
+          "unscored": 0,
+          "onTimePercent": 88.7
+        },
+        {
+          "supplierId": "SUP-0005",
+          "supplierName": "Prairie Crunch Snacks",
+          "dueOrders": 199,
+          "scoredOrders": 199,
+          "onTimeOrders": 111,
+          "deliveredLate": 85,
+          "stillIncomplete": 3,
+          "unscored": 0,
+          "onTimePercent": 55.8
+        },
+        {
+          "supplierId": "SUP-0006",
+          "supplierName": "Ribbon & Box Packaging",
+          "dueOrders": 206,
+          "scoredOrders": 206,
+          "onTimeOrders": 197,
+          "deliveredLate": 6,
+          "stillIncomplete": 3,
+          "unscored": 0,
+          "onTimePercent": 95.6
+        }
+      ],
+      "native_kpi": {
+        "name": "HolidayRushSupplierOnTime",
+        "on_time_orders": 1006,
+        "scored_orders": 1267,
+        "displayed_vendor_percentage": 80,
+        "verified_suppliers": 6,
+        "peak_replay_humidity_percent": 87
+      },
+      "weather": {
+        "mode": "replay",
+        "readings": 6,
+        "current_rh": 84,
+        "native_issue_uid": "desk-humidity-replay-20261211T150000Z",
+        "duplicate_readings_suppressed": 6,
+        "threshold_recovery_and_reopen_cases": 3,
+        "conflict_and_old_observation_cases": 2
+      }
+    },
+    "outdoor_observation": {
+      "source": "https://api.weather.gov/stations/KMDT/observations/latest",
+      "measurement": {
+        "at": "2026-12-07T10:55:00Z",
+        "rh": 87.926615024549
+      },
+      "native": {
+        "status": "recorded",
+        "issueUid": "desk-humidity-nws-20261207T105500Z",
+        "openedIssue": true
+      }
+    },
+    "browser": {
+      "http": 200,
+      "weightedOnTime": "79.4%",
+      "shortOrders": 32,
+      "supplierRows": 6,
+      "barHeights": [
+        53,
+        59,
+        66,
+        70,
+        76,
+        73
+      ],
+      "replayCurrent": "84.0%",
+      "liveDisplay": "87.9%",
+      "dateRollover": true,
+      "productSelector": true,
+      "supplierShortcut": true,
+      "staleLotCleared": true,
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "lotWidth": 364,
+        "tableScroll": 340
+      },
+      "problems": []
+    }
+  },
+  "sources": {
+    "official_contest": "https://openexchange.intersystems.com/contest/50",
+    "publish_app": "https://docs.openexchange.intersystems.com/apps/submit/",
+    "apply_when_published": "https://docs.openexchange.intersystems.com/contest/apply/",
+    "organizer_dataset": "https://openexchange.intersystems.com/package/sc-developer-contest-setup",
+    "dataset_commit": "90f15b90705043aab2cd79092db925acc3604a62",
+    "weather_observations": "https://api.weather.gov/stations/KMDT/observations/latest",
+    "scope_clarification": "https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain"
+  },
+  "runtime": {
+    "image_digest": "sha256:6ff41ba17da63807b29f680dda4e1141ec0862ccd3ba14bde7c702115693906a",
+    "namespace": "SC",
+    "architecture": "linux/amd64",
+    "verified_on": "Windows 11 Docker Desktop and isolated Chrome",
+    "desktop_width": 1366,
+    "mobile_emulation_width": 390,
+    "reviewer_route": "local loopback read-only gateway",
+    "app_internet_required_for_replay": false
+  },
+  "competition": {
+    "title": "Holiday Rush Desk",
+    "status": "Locally verified source, awaiting entrant's existing community session and payout check",
+    "parties_observed_on_public_page": 5,
+    "registration_open": true,
+    "deadline_utc": "2026-12-21T04:59:59Z",
+    "expert_first_usd": 4000,
+    "accounts_needed": "Existing Git host and InterSystems Community / Open Exchange login",
+    "git_host_authentication_verified": true,
+    "open_exchange_login_verified": false,
+    "payout_path_verified": false,
+    "public_repo": null,
+    "application_moderation_receipt": null,
+    "contest_application_receipt": null,
+    "actual_received_usd": 0
+  },
+  "listing": {
+    "description": "A warehouse shift desk for CrunchCo, built on native InterSystems SCO data. Look up the next safe inventory lot, compare supplier delivery completeness, and track outdoor humidity issues in a single browser workspace.",
+    "source_license": "MIT",
+    "important_limits": "CrunchCo inputs and scenario weather are fictional demo data. Live humidity is an outdoor KMDT observation. Forecasts and interior humidity are outside the data available to this entry.",
+    "bonus_claims_confirmed": []
+  },
+  "files_sha256": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "config/supplier-kpi.json": "f7415b791415fe487b14e025e36ea81bf193f11564ed63c72190679edbf43719",
+    "config/weather-kpi.json": "655605833a7bb36dc8ee118580aa3d476953f7e082b73f6a2226d3fa553ee3d5",
+    "evidence/desk-desktop-20261207.png": "6d1153eda6b56f8628a9d3c91d7d133b4aa8f2c44c1968e25f3d7ad9bb5ad838",
+    "evidence/desk-mobile-20261207.png": "460c16345f718314d6f0e2f1a0866ecd35322773db56e7920f75d520ea94eab9",
+    "fixtures/weather-replay.json": "29beeaec0735db236ab0bc6837872b87ae602c67aed7712481a678f33c061977",
+    "LICENSE": "5ac2cdf67d9d3cedfee396b02bf3e8c36a2c3f709fc6401e71c8ecf24c32fca7",
+    "README.md": "52bd9358f01341f0ce29c408e914750f54795007d33b4b3dcc51e15efb28c3c5",
+    "src/HolidayRush/Api.cls": "9ea7e2cd0a4c20562ded44fd5828680aa30e5cd14595945012c015f0b7d359c4",
+    "src/HolidayRush/Inventory.cls": "1d2d76c078bafc53c020780771b145fadb8385ffdbc3e3e309f4fd0895932be9",
+    "src/HolidayRush/Setup.cls": "f0a9401894ee2d75968d9b6063f53f25a6b337e3826dbebd3da750bada2112f5",
+    "src/HolidayRush/Snapshot.cls": "2d401270c5d762bff12aa25e478b75c5aa9b81d4d9fba023adac7978a2cd8818",
+    "src/HolidayRush/Supplier.cls": "8f5e18049838f43e3f8d4f7f9faedf100a1152404ce75d61f51a9ddeee934bbb",
+    "src/HolidayRush/SupplierCube.cls": "19ef850aa246ff91ebbeccb287d9504a7d8bb9b687204848f84d613e3c7e4141",
+    "src/HolidayRush/SupplierFact.cls": "52bd6713df823e3b5d25f4341108f303f2e7302752c5432abd2c2b4e4adac150",
+    "src/HolidayRush/Weather.cls": "4ab9eecc41eacd29d567dfd2c1a86a9727a33b9a228d3e2d26f3bc34c72f4cd9",
+    "src/HolidayRush/WeatherCube.cls": "613169d244d35de4ae3e70a53dc5b0e1a5903ec193fd46ffce834289bf0f66b5",
+    "src/HolidayRush/WeatherReading.cls": "259dc48a0f35b31a8c87b6b0bc759ee5cc4b68a4d540b1ccdb0de707dca8a1d4",
+    "tools/check_native.py": "6a0b1e161cb9e02d3b023eea7831f2c5f9af2cc29a3d497d6d5ac31a3a2edaa3",
+    "tools/collect_weather.py": "01701cd4551518d677b35068919b44527aabb7372dda580638afcace4d6c0ac4",
+    "tools/load_demo.py": "928f699cba137eddc2f4a8a9927e0ddc75d6a4f58f1cab3ae2c54b4e29b3f14c",
+    "tools/serve_desk.py": "6bf440fd5ccff488c18a3d0d182d75ad197d28ae73e91195dafb80c3a7bf7922",
+    "web/desk.css": "aa6074f96fbaf3c5ec142331935b6f86af3cda0d62ca5f6256de89ab8bf85a99",
+    "web/desk.html": "76bc7c925b0ea982f6d175f2cf539a292329d13327405fb01e79ba0181a1cf60",
+    "web/desk.js": "30bb8d716d744aa416d7ecee050b0d3154fe9643d03fb98fce2b6a9974652c66"
+  },
+  "proof_images": {
+    "desktop": "evidence/desk-desktop-20261207.png",
+    "mobile": "evidence/desk-mobile-20261207.png"
+  }
+}

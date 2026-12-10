@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Holiday Rush Desk | CrunchCo</title>
+  <link rel="stylesheet" href="/holiday-rush/desk.css">
+  <script src="/holiday-rush/desk.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the desk</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#main"><span class="mark" aria-hidden="true"></span> CrunchCo<span class="brand-tail"> / Warehouse desk</span></a>
+      <nav aria-label="Desk sections">
+        <a href="#inventory">Inventory</a>
+        <a href="#suppliers">Suppliers</a>
+        <a href="#weather">Weather</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="desk-title">
+      <div>
+        <p class="eyebrow">Harrisburg distribution center</p>
+        <h1 id="desk-title">Holiday Rush Desk</h1>
+        <p class="subtitle">Pick the next safe lot, chase missing orders and check outdoor moisture.</p>
+      </div>
+      <div class="date-control">
+        <label for="as-of">Review date</label>
+        <input type="date" id="as-of" value="2026-12-11" required>
+        <p id="date-note">CrunchCo contest snapshot</p>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="Warehouse summary">
+      <a class="signal" href="#suppliers">
+        <span>Received on time</span>
+        <strong id="on-time-rate">—</strong>
+        <small id="on-time-detail">Loading supplier orders</small>
+      </a>
+      <button class="signal signal-warm" id="show-incomplete" type="button">
+        <span>Orders still short</span>
+        <strong id="short-orders">—</strong>
+        <small>Show suppliers with outstanding orders</small>
+      </button>
+      <a class="signal" href="#weather">
+        <span>Outdoor relative humidity</span>
+        <strong id="humidity-summary">—</strong>
+        <small id="humidity-summary-note">Loading weather source</small>
+      </a>
+    </section>
+
+    <div class="operations">
+      <section id="inventory" class="panel" aria-labelledby="inventory-heading">
+        <header class="panel-header"><div><p class="eyebrow">Warehouse picking</p><h2 id="inventory-heading">Next safe lot</h2></div></header>
+        <div class="select-field">
+          <label for="product">Product</label>
+          <select id="product" disabled><option>Loading inventory catalog</option></select>
+        </div>
+        <div id="lot-result" class="lot-result" aria-live="polite">
+          <p class="empty">Reading lot records in Supply Chain Orchestrator.</p>
+        </div>
+        <dl id="lot-counts" class="lot-counts" hidden></dl>
+      </section>
+
+      <section id="weather" class="panel weather" aria-labelledby="weather-heading">
+        <header class="panel-header">
+          <div><p class="eyebrow">Station KMDT</p><h2 id="weather-heading">Moisture watch</h2></div>
+          <label class="mode-label" for="weather-source">Weather source</label>
+          <select id="weather-source"><option value="replay">Scenario replay</option><option value="nws">NWS observation</option></select>
+        </header>
+        <div id="weather-result" aria-live="polite"><p class="empty">Reading weather history.</p></div>
+      </section>
+    </div>
+
+    <section id="suppliers" class="panel suppliers" aria-labelledby="suppliers-heading">
+      <header class="panel-header">
+        <div><p class="eyebrow">Inbound orders</p><h2 id="suppliers-heading">Supplier performance</h2></div>
+        <div class="select-field"><label for="supplier-filter">Show</label>
+          <select id="supplier-filter"><option value="all">All suppliers</option><option value="incomplete">With outstanding orders</option></select>
+        </div>
+      </header>
+      <p id="supplier-summary" aria-live="polite">Loading due purchase orders.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable supplier table">
+        <table>
+          <caption class="sr-only">On-time delivery performance for purchase orders due by the review date</caption>
+          <thead><tr><th scope="col">Supplier</th><th scope="col" class="rate-col">On time</th><th scope="col" class="num">Due</th><th scope="col" class="num">Late</th><th scope="col" class="num">Still short</th></tr></thead>
+          <tbody id="supplier-body"></tbody>
+        </table>
+      </div>
+      <p class="footnote">An order counts as on time when all lines arrived in full by its due date.</p>
+      <section id="outstanding-panel" class="outstanding-panel" aria-labelledby="outstanding-heading" hidden>
+        <header class="outstanding-header">
+          <h3 id="outstanding-heading" tabindex="-1"></h3>
+          <button id="close-outstanding" type="button">Close</button>
+        </header>
+        <p id="outstanding-status" class="footnote" aria-live="polite"></p>
+        <div id="outstanding-orders" class="outstanding-orders"></div>
+      </section>
+    </section>
+    <footer class="footer"><span>CrunchCo scenario data</span><span>InterSystems Supply Chain Orchestrator</span></footer>
+  </main>
+</body>
+</html>

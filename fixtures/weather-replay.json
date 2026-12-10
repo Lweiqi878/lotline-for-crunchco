@@ -1,0 +1,13 @@
+{
+  "label": "CrunchCo warehouse scenario replay",
+  "source": "Synthetic outdoor conditions for the contest snapshot. These are not historical station readings.",
+  "station": "KMDT",
+  "readings": [
+    {"at": "2026-12-11T12:00:00Z", "rh": 61},
+    {"at": "2026-12-11T13:00:00Z", "rh": 68},
+    {"at": "2026-12-11T14:00:00Z", "rh": 76},
+    {"at": "2026-12-11T15:00:00Z", "rh": 81},
+    {"at": "2026-12-11T16:00:00Z", "rh": 87},
+    {"at": "2026-12-11T17:00:00Z", "rh": 84}
+  ]
+}

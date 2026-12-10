@@ -1,0 +1,15 @@
+{
+  "name": "HolidayRushPeakOutdoorHumidity",
+  "label": "Peak outdoor relative humidity",
+  "description": "Peak outdoor relative humidity in the scenario replay. Verify indoor conditions before moving products.",
+  "type": "DeepSee",
+  "baseObject": "Location",
+  "status": "Active",
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "HolidayRushWeather",
+    "kpiMeasure": "Peak RH",
+    "valueType": "raw",
+    "kpiConditions": ["[Mode].[H1].[Source].&[replay]"]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "native_run": {
+    "checked_utc": "2026-12-07T05:23:19.4397859Z",
+    "fresh_install": true,
+    "api": {
+      "anonymous_health_http": 401,
+      "authorized_health_http": 200,
+      "bad_request_checks": 3,
+      "inventory_decisions": 48,
+      "synthetic_inventory_boundary_rows": 10,
+      "supplier_rollups": 12,
+      "supplier_snapshot": [
+        {
+          "supplierId": "SUP-0001",
+          "supplierName": "North Pole Confections",
+          "dueOrders": 237,
+          "scoredOrders": 237,
+          "onTimeOrders": 219,
+          "deliveredLate": 14,
+          "stillIncomplete": 4,
+          "unscored": 0,
+          "onTimePercent": 92.4
+        },
+        {
+          "supplierId": "SUP-0002",
+          "supplierName": "Golden Oven Bakery",
+          "dueOrders": 221,
+          "scoredOrders": 221,
+          "onTimeOrders": 128,
+          "deliveredLate": 87,
+          "stillIncomplete": 6,
+          "unscored": 0,
+          "onTimePercent": 57.9
+        },
+        {
+          "supplierId": "SUP-0003",
+          "supplierName": "Cocoa Ridge Chocolatiers",
+          "dueOrders": 209,
+          "scoredOrders": 209,
+          "onTimeOrders": 178,
+          "deliveredLate": 23,
+          "stillIncomplete": 8,
+          "unscored": 0,
+          "onTimePercent": 85.2
+        },
+        {
+          "supplierId": "SUP-0004",
+          "supplierName": "Harvest Hollow Nut Co.",
+          "dueOrders": 195,
+          "scoredOrders": 195,
+          "onTimeOrders": 173,
+          "deliveredLate": 14,
+          "stillIncomplete": 8,
+          "unscored": 0,
+          "onTimePercent": 88.7
+        },
+        {
+          "supplierId": "SUP-0005",
+          "supplierName": "Prairie Crunch Snacks",
+          "dueOrders": 199,
+          "scoredOrders": 199,
+          "onTimeOrders": 111,
+          "deliveredLate": 85,
+          "stillIncomplete": 3,
+          "unscored": 0,
+          "onTimePercent": 55.8
+        },
+        {
+          "supplierId": "SUP-0006",
+          "supplierName": "Ribbon & Box Packaging",
+          "dueOrders": 206,
+          "scoredOrders": 206,
+          "onTimeOrders": 197,
+          "deliveredLate": 6,
+          "stillIncomplete": 3,
+          "unscored": 0,
+          "onTimePercent": 95.6
+        }
+      ],
+      "native_kpi": {
+        "name": "HolidayRushSupplierOnTime",
+        "on_time_orders": 1006,
+        "scored_orders": 1267,
+        "displayed_vendor_percentage": 80,
+        "verified_suppliers": 6
+      }
+    },
+    "fixture": {
+      "fixtureSha256": "80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82",
+      "counts": {
+        "Location": 17,
+        "Product": 24,
+        "Supplier": 6,
+        "ProductInventory": 120,
+        "PurchaseOrder": 1510,
+        "PurchaseOrderLine": 2974,
+        "SupplyShipment": 1777,
+        "SupplyShipmentLine": 2786
+      },
+      "nativeKpi": "HolidayRushSupplierOnTime"
+    },
+    "repeat_same_fixture": true,
+    "repeat_same_rows": true,
+    "isolated_network": true
+  },
+  "setup": {
+    "upstream_dataset_commit": "90f15b90705043aab2cd79092db925acc3604a62",
+    "image": "sha256:6ff41ba17da63807b29f680dda4e1141ec0862ccd3ba14bde7c702115693906a",
+    "namespace": "SC",
+    "docker_arch": "linux/amd64",
+    "warehouse": "LOC-WARE-001",
+    "case_days": [
+      "2026-12-11",
+      "2026-12-25"
+    ],
+    "profile": "clean container, no network/host ports/storage mounts, designated demo role and temporary test users",
+    "fresh_instance_removed": true
+  },
+  "vendor_kpi_rounding": {
+    "shown_percent": 80,
+    "raw_and_base": "1006 / 1267",
+    "calculated_percent_1dp": 79.4
+  },
+  "weather_native_api_preflight": {
+    "observation": {
+      "source_url": "https://api.weather.gov/stations/KMDT/observations/latest",
+      "provider": "U.S. National Weather Service",
+      "observed_utc": "2026-12-07T04:45:00+00:00",
+      "outdoor_relative_humidity_percent": 100,
+      "quality": "V",
+      "warehouse": "LOC-WARE-001"
+    },
+    "issue_probe": {
+      "post": 201,
+      "get": 200,
+      "cleanup": 200,
+      "model": {
+        "issueCategory": "Humidity",
+        "source": "HolidayRushDesk",
+        "status": "open",
+        "impactedObjectId": "LOC-WARE-001",
+        "severity": 2,
+        "triggerType": "externalEvent"
+      },
+      "post_message": null,
+      "checked_only_in_disposable_container": true
+    },
+    "verified_claim": "Fetch an actual outdoor observation and write, read and delete one corresponding external-event issue in the isolated official SCO environment. No always-on ingestion or KPI alert yet."
+  },
+  "sources": {
+    "contest": "https://openexchange.intersystems.com/contest/50",
+    "organizer_bonus": "https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain",
+    "analytics_api": "https://docs.intersystems.com/supplychain20261/csp/docbookj/DocBook.UI.Page.cls?KEY=SCAPI_kpi",
+    "issue_api": "https://docs.intersystems.com/supplychain20261/csp/docbook/DocBook.UI.Page.cls?KEY=SCAPI_issue"
+  },
+  "public_submission": false,
+  "paid_reward_usd": 0,
+  "source_sha256": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "config/supplier-kpi.json": "f7415b791415fe487b14e025e36ea81bf193f11564ed63c72190679edbf43719",
+    "README.md": "49ae9a2b5f90f105575e021f0d995ca8693f216dd7b9df3c4c46391afcd77ad5",
+    "src/HolidayRush/Api.cls": "198b8228c017e41b1be44d03684e8334f499172fee345c62666fbe7c84e0ce36",
+    "src/HolidayRush/Inventory.cls": "1d2d76c078bafc53c020780771b145fadb8385ffdbc3e3e309f4fd0895932be9",
+    "src/HolidayRush/Setup.cls": "edeb71e0fb0345c8d696b6f51d6d7257dd6177ce460ab5f1b0e86a98de86f695",
+    "src/HolidayRush/Snapshot.cls": "2d401270c5d762bff12aa25e478b75c5aa9b81d4d9fba023adac7978a2cd8818",
+    "src/HolidayRush/Supplier.cls": "8f5e18049838f43e3f8d4f7f9faedf100a1152404ce75d61f51a9ddeee934bbb",
+    "src/HolidayRush/SupplierCube.cls": "19ef850aa246ff91ebbeccb287d9504a7d8bb9b687204848f84d613e3c7e4141",
+    "src/HolidayRush/SupplierFact.cls": "52bd6713df823e3b5d25f4341108f303f2e7302752c5432abd2c2b4e4adac150",
+    "tools/check_native.py": "a82e66bc51568fa6bbfe4292ad0eae35ac6259c8fb6e7c295be587e3280c3a5f",
+    "tools/load_demo.py": "75543b409d6dd454ec232db83dcc43c87f3a4d993f932b531fe85aa2d3cbc0f5"
+  }
+}
