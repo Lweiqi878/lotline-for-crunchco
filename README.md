@@ -10,6 +10,8 @@ Lotline gives the CrunchCo warehouse operator three decisions on native InterSys
 
 Use Docker Compose with Linux amd64 containers, Python 3.11 or newer, and Git. Run the commands from this directory. Reuse the organizer repository if it is already present. The SCO container has no external network, published ports, or mounts.
 
+The Compose file pins the organizer's Linux amd64 image. The loader resolves the pin and the running container through the local Docker engine, so it works with engines that use an image configuration ID or a manifest ID.
+
 ```text
 git clone https://github.com/isc-chlangle/sc-developer-contest-setup.git ../official-challenge
 git -C ../official-challenge checkout 90f15b90705043aab2cd79092db925acc3604a62

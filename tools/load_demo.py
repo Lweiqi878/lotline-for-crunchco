@@ -20,7 +20,6 @@ KPI_FILES = (ROOT / "config" / "supplier-kpi.json", ROOT / "config" / "weather-k
 WEATHER_REPLAY = ROOT / "fixtures" / "weather-replay.json"
 WEB_DIR = "/usr/irissys/mgr/holiday-rush-desk"
 TASK_LABEL = "holiday-rush-desk-1207"
-IMAGE_ID = "sha256:6ff41ba17da63807b29f680dda4e1141ec0862ccd3ba14bde7c702115693906a"
 
 FILES = {
     "locations": ("locations.csv", "ID Name Type City State"),
@@ -40,15 +39,27 @@ def docker(*args, input_text=None):
 
 
 def inspect(container):
-    instance = json.loads(docker("inspect", container))[0]
-    if instance["Image"] != IMAGE_ID or instance["Config"]["Labels"].get("org.codex.task") != TASK_LABEL:
-        raise ValueError("Select the named, disposable contest SCO container.")
+    instance = json.loads(docker("container", "inspect", container))[0]
+    labels = instance["Config"].get("Labels") or {}
+    if labels.get("org.codex.task") != TASK_LABEL:
+        raise ValueError("Select the disposable contest SCO container created by compose.yaml.")
     host = instance["HostConfig"]
     published = host.get("PortBindings") or {}
     loopback = (host["NetworkMode"] == "bridge" and set(published) == {"52773/tcp"}
                 and len(published["52773/tcp"]) == 1 and published["52773/tcp"][0]["HostIp"] == "127.0.0.1")
     if (host["NetworkMode"] != "none" and not loopback) or instance["Mounts"]:
         raise ValueError("Use an isolated demo container with only the optional loopback web port.")
+
+    compose = json.loads(docker("compose", "--file", ROOT / "compose.yaml", "config", "--format", "json"))
+    pinned_ref = compose["services"]["sco"]["image"]
+    try:
+        # The manifest digest and the local image ID can differ. Resolve both
+        # references through the same Docker engine before comparing IDs.
+        actual, expected = json.loads(docker("image", "inspect", instance["Image"], pinned_ref))
+    except subprocess.CalledProcessError as error:
+        raise ValueError("Start the demo with docker compose up so its pinned SCO image is available.") from error
+    if actual["Id"] != expected["Id"]:
+        raise ValueError("Select a container whose image matches the SCO image pinned in compose.yaml.")
 
 
 def build_snapshot(dataset):
