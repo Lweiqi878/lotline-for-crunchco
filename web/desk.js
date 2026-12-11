@@ -130,6 +130,37 @@ function orderCard(order) {
   return card;
 }
 
+async function loadLeadTimes(supplierId, day, generation) {
+  const values = byId("lead-time-values");
+  const message = byId("lead-time-status");
+  values.hidden = true;
+  values.replaceChildren();
+  message.textContent = "Reading full receipt dates.";
+  try {
+    const result = await read("/suppliers/lead-times", { warehouse: site, asOf: day, supplier: supplierId });
+    if (generation !== state.outstandingRefresh) return;
+    const { completedOrders, medianDays, p90Days } = result.leadTimes;
+    if (!completedOrders) {
+      message.textContent = "No completed due orders for this supplier on the review date.";
+      return;
+    }
+    message.textContent = "Calendar days from order placement to full receipt. P90 is shown from five completed orders.";
+    const fields = [
+      ["Completed orders", numbers.format(completedOrders)],
+      ["Median", `${numbers.format(medianDays)} days`],
+      ["90th percentile", p90Days === null ? "—" : `${numbers.format(p90Days)} days`],
+    ];
+    for (const [name, value] of fields) {
+      const item = element("div");
+      item.append(element("dt", name), element("dd", value));
+      values.append(item);
+    }
+    values.hidden = false;
+  } catch {
+    if (generation === state.outstandingRefresh) message.textContent = "Receipt history is unavailable.";
+  }
+}
+
 async function openOutstanding(supplierId, supplierName) {
   const previous = byId(`outstanding-${state.activeSupplier}`);
   previous?.setAttribute("aria-expanded", "false");
@@ -147,6 +178,7 @@ async function openOutstanding(supplierId, supplierName) {
   panel.hidden = false;
   panel.scrollIntoView({ block: "start" });
   header.focus({ preventScroll: true });
+  void loadLeadTimes(supplierId, day, generation);
   try {
     const result = await read("/suppliers/outstanding", { warehouse: site, asOf: day, supplier: supplierId });
     if (generation !== state.outstandingRefresh) return;

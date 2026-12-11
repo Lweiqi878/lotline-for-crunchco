@@ -14,6 +14,7 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
     <Route Url="/inventory/next-lot/:product" Method="GET" Call="NextLot" />
     <Route Url="/suppliers/performance" Method="GET" Call="SupplierPerformance" />
     <Route Url="/suppliers/outstanding" Method="GET" Call="SupplierOutstanding" />
+    <Route Url="/suppliers/lead-times" Method="GET" Call="SupplierLeadTimes" />
     <Route Url="/weather" Method="GET" Call="Weather" />
 </Routes>
 }
@@ -109,6 +110,19 @@ ClassMethod SupplierOutstanding() As %Status
     Set supplier = %request.Get("supplier", "")
     Try {
         Set answer = ##class(HolidayRush.Supplier).Outstanding(site, asOf, supplier)
+    } Catch error {
+        Set answer = {"status":"supplier_data_unavailable"}
+    }
+    Set code = $Case(answer.status, "invalid_request":"400 Bad Request", "invalid_date":"400 Bad Request", "supplier_data_unavailable":"503 Service Unavailable", :"200 OK")
+    Quit ..Respond(answer, code)
+}
+
+ClassMethod SupplierLeadTimes() As %Status
+{
+    Set site = %request.Get("warehouse", "LOC-WARE-001"), asOf = %request.Get("asOf", "2026-12-11")
+    Set supplier = %request.Get("supplier", "")
+    Try {
+        Set answer = ##class(HolidayRush.Supplier).LeadTimes(site, asOf, supplier)
     } Catch error {
         Set answer = {"status":"supplier_data_unavailable"}
     }

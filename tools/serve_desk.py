@@ -11,7 +11,7 @@ from load_demo import docker, inspect, temporary_user
 
 PATHS = {"/holiday-rush/desk", "/holiday-rush/desk.css", "/holiday-rush/desk.js", "/holiday-rush/catalog",
          "/holiday-rush/health", "/holiday-rush/weather", "/holiday-rush/suppliers/performance",
-         "/holiday-rush/suppliers/outstanding"}
+         "/holiday-rush/suppliers/outstanding", "/holiday-rush/suppliers/lead-times"}
 LOT = re.compile(r"/holiday-rush/inventory/next-lot/[A-Za-z0-9_-]{1,128}\Z")
 FORWARDED = {"content-type", "content-security-policy", "x-content-type-options", "cache-control"}
 

@@ -7,6 +7,8 @@ import secrets
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from itertools import accumulate
+from math import ceil
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -105,6 +107,7 @@ def supplier_truth(dataset, current):
 
     truth = defaultdict(Counter)
     outstanding = defaultdict(list)
+    lead_times = defaultdict(list)
     for oid, order in orders.items():
         due = order["RequestedDeliveryDate"]
         if (order["ShipTo"] != WAREHOUSE or order["PlacedDate"] > current or due > current
@@ -114,6 +117,8 @@ def supplier_truth(dataset, current):
         tally = truth[supplier]
         tally["dueOrders"] += 1
         booleans = []
+        full_receipts = []
+        placed = date.fromisoformat(order["PlacedDate"])
         shortages = []
         active_lines = [line for line in lines[oid] if line["Status"].lower() not in {"canceled", "cancelled"}]
         if not active_lines or any(Decimal(line["Quantity"]) <= 0 or not line["ProductId"].strip()
@@ -130,10 +135,18 @@ def supplier_truth(dataset, current):
             actual = sum((quantity for _, quantity in valid), Decimal(0))
             complete = actual >= needed
             booleans.append((on_time, complete))
+            chronological = sorted((day, quantity) for day, quantity in valid if day >= placed)
+            first_full = next((arriving for (arriving, _), total in
+                               zip(chronological, accumulate(q for _, q in chronological))
+                               if total >= needed), None)
+            if first_full is not None:
+                full_receipts.append(first_full)
             if not complete:
                 shortages.append({"lineId": line["ID"], "lineNumber": int(line["lineNumber"]) if line["lineNumber"] else None,
                                   "productId": line["ProductId"], "productName": product_names[line["ProductId"]],
                                   "unit": line["UoM"], "ordered": needed, "received": actual, "short": needed - actual})
+        if len(full_receipts) == len(active_lines):
+            lead_times[supplier].append((max(full_receipts) - placed).days)
         tally["scoredOrders"] += 1
         if all(on_time for on_time, complete in booleans):
             tally["onTimeOrders"] += 1
@@ -145,7 +158,15 @@ def supplier_truth(dataset, current):
                 shortages, key=lambda line: (line["lineNumber"] is not None, line["lineNumber"], line["lineId"]))})
     for queue in outstanding.values():
         queue.sort(key=lambda order: (order["dueDate"], order["orderId"]))
-    return truth, outstanding
+    return truth, outstanding, lead_times
+
+
+def summarize_lead_days(days):
+    ordered = sorted(days)
+    count = len(ordered)
+    median = (ordered[(count - 1) // 2] + ordered[count // 2]) / 2 if count else None
+    return {"completedOrders": count, "medianDays": median,
+            "p90Days": ordered[ceil(count * 0.9) - 1] if count >= 5 else None}
 
 
 def verify_native_kpi(container, supplier_rows):
@@ -221,6 +242,12 @@ def verify(container, dataset):
         assert request(container, "/suppliers/outstanding", auth, supplier="SUP-0002", asOf="2026-02-30") == (400, {"status": "invalid_date"})
         assert request(container, "/suppliers/outstanding", auth, supplier="unknown")[1]["orders"] == []
 
+        assert request(container, "/suppliers/lead-times", supplier="SUP-0002") == (401, None)
+        assert request(container, "/suppliers/lead-times", auth) == (400, {"status": "invalid_request"})
+        assert request(container, "/suppliers/lead-times", auth, supplier="SUP-0002", asOf="2026-02-30") == (400, {"status": "invalid_date"})
+        empty_code, empty = request(container, "/suppliers/lead-times", auth, supplier="unknown")
+        assert empty_code == 200 and empty["leadTimes"] == summarize_lead_days([]), (empty_code, empty)
+
         inventory = defaultdict(list)
         for row in records(dataset, "productInventory"):
             if row["LocationId"] == WAREHOUSE:
@@ -230,6 +257,7 @@ def verify(container, dataset):
         outstanding_checks = 0
         outstanding_lines = 0
         bakery_first = None
+        lead_time_checks = []
         supplier_snapshot = None
         for day in (date(2026, 12, 11), date(2026, 12, 25)):
             iso = day.isoformat()
@@ -247,7 +275,7 @@ def verify(container, dataset):
                     assert actual["status"] == "no_eligible_lot" and actual["selected"] is None, actual
                 lot_checks += 1
             code, result = request(container, "/suppliers/performance", auth, asOf=iso)
-            expected, outstanding = supplier_truth(dataset, iso)
+            expected, outstanding, lead_times = supplier_truth(dataset, iso)
             assert code == 200 and {row["supplierId"] for row in result["suppliers"]} == set(expected), result
             for row in result["suppliers"]:
                 tally = expected[row["supplierId"]]
@@ -272,6 +300,11 @@ def verify(container, dataset):
                     compared.append({**order, "lines": quantities})
                 assert compared == outstanding[supplier], (iso, supplier, compared, outstanding[supplier])
                 outstanding_checks += 1
+                lead_code, history = request(container, "/suppliers/lead-times", auth, asOf=iso, supplier=supplier)
+                lead_expected = summarize_lead_days(lead_times[supplier])
+                assert lead_code == 200 and history["supplierId"] == supplier and history["asOf"] == iso, (lead_code, history)
+                assert history["leadTimes"] == lead_expected, (iso, supplier, history, lead_expected)
+                lead_time_checks.append({"date": iso, "supplier": supplier, **history["leadTimes"]})
             if day.day == 11:
                 supplier_snapshot = result["suppliers"]
         boundary_rows = verify_boundaries(container, auth)
@@ -281,7 +314,7 @@ def verify(container, dataset):
             "inventory_decisions": lot_checks, "synthetic_inventory_boundary_rows": boundary_rows,
             "supplier_rollups": supplier_checks, "supplier_snapshot": supplier_snapshot,
             "outstanding": {"supplier_date_comparisons": outstanding_checks, "short_line_comparisons": outstanding_lines,
-                            "golden_oven_first_order": bakery_first}, "native_kpi": kpi, "weather": weather}
+                            "golden_oven_first_order": bakery_first}, "receipt_history": lead_time_checks, "native_kpi": kpi, "weather": weather}
 
 
 if __name__ == "__main__":

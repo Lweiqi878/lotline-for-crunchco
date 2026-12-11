@@ -1,0 +1,126 @@
+{
+  "checked_utc": "2026-12-11T01:21:16.055894+00:00",
+  "native": "InterSystems Supply Chain Orchestrator 2026.1-1.7.3 in its digest-pinned Docker container",
+  "fixture_sha256": "80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82",
+  "organizer_records": 9214,
+  "independent_csv_comparisons": {
+    "inventory_decisions": 48,
+    "supplier_rollups": 12,
+    "outstanding_lines": 338,
+    "supplier_receipt_history": 12
+  },
+  "receipt_history": [
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0001",
+      "completedOrders": 233,
+      "medianDays": 5,
+      "p90Days": 8
+    },
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0002",
+      "completedOrders": 215,
+      "medianDays": 5,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0003",
+      "completedOrders": 201,
+      "medianDays": 5,
+      "p90Days": 8
+    },
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0004",
+      "completedOrders": 187,
+      "medianDays": 5,
+      "p90Days": 8
+    },
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0005",
+      "completedOrders": 196,
+      "medianDays": 6.0,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-11",
+      "supplier": "SUP-0006",
+      "completedOrders": 203,
+      "medianDays": 5,
+      "p90Days": 8
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0001",
+      "completedOrders": 236,
+      "medianDays": 5.0,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0002",
+      "completedOrders": 218,
+      "medianDays": 6.0,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0003",
+      "completedOrders": 204,
+      "medianDays": 5.0,
+      "p90Days": 8
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0004",
+      "completedOrders": 189,
+      "medianDays": 5,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0005",
+      "completedOrders": 199,
+      "medianDays": 6,
+      "p90Days": 9
+    },
+    {
+      "date": "2026-12-25",
+      "supplier": "SUP-0006",
+      "completedOrders": 204,
+      "medianDays": 5.0,
+      "p90Days": 8
+    }
+  ],
+  "browser": {
+    "headless": "Chromium through the documented loopback launcher",
+    "visible_golden_oven_purchase_orders": 6,
+    "console_errors": 0,
+    "console_warnings": 0,
+    "mobile_no_horizontal_overflow": true,
+    "captures": {
+      "desktop": {
+        "path": "evidence/receipt-history-desktop-20261211.png",
+        "sha256": "fb14167adcad28a26366f46365728fbd362c82c2a5bbf35dc86a46c0b2afbce0",
+        "viewport_width": 1280,
+        "viewport_height": 880
+      },
+      "mobile": {
+        "path": "evidence/receipt-history-mobile-20261211.png",
+        "sha256": "fa33006b9a84c71a62a04119232873960cd7d4fabe6947a678b11d76de6542a9",
+        "viewport_width": 390,
+        "viewport_height": 844
+      }
+    }
+  },
+  "own_dataset": {
+    "path": "fixtures/weather-replay.json",
+    "source": "original synthetic outdoor-humidity series",
+    "observations_loaded": 6,
+    "readback_verified_by": "tools/check_native.py"
+  },
+  "official_bonus_reviewed": false
+}

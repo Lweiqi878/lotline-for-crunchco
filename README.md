@@ -54,6 +54,18 @@ The queue shares the KPI's order and receipt matching rules. It lists the outsta
 
 ![Six outstanding Golden Oven orders opened in the desk](https://raw.githubusercontent.com/Lweiqi878/lotline-for-crunchco/3112801b5e7f295c6f8d64736839e72b75115a0a/evidence/action-queue-desktop-20261208.png)
 
+## Set a practical supplier follow-up window
+
+`GET /holiday-rush/suppliers/lead-times?supplier=SUP-0002&warehouse=LOC-WARE-001&asOf=2026-12-11`
+
+Open a supplier with outstanding purchase orders to see its receipt history alongside the remaining quantities. The history reports how many completed due orders were observed and the median calendar time from placement to full receipt. The 90th percentile appears once at least five orders have completed. The history is pinned to the review date.
+
+An Embedded Python method in `HolidayRush.Supplier` accumulates the matching deliveries until each line first reaches its ordered quantity. The full receipt date is the latest of those line dates. This handles split deliveries and ignores additional receipts after a line is already full. The 90th percentile uses nearest rank.
+
+![Supplier receipt history and outstanding lines from the running SCO demo](https://raw.githubusercontent.com/Lweiqi878/lotline-for-crunchco/main/evidence/receipt-history-desktop-20261211.png)
+
+[Mobile view](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/receipt-history-mobile-20261211.png) · [Native and browser verification](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/receipt-history-verification-20261211.json)
+
 ## Respond to outdoor humidity
 
 The default replay contains six synthetic observations for the scenario. A reading of at least 80% opens an SCO issue for the warehouse. Later elevated readings reuse the same episode. The episode resets at 75% or below, and the previously opened issue stays available for the operator to resolve after checking indoor conditions. The `HolidayRushPeakOutdoorHumidity` KPI reports the peak from the replay.
@@ -68,5 +80,7 @@ Development and verification were assisted by OpenAI Codex. The walkthrough and 
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
+| Build Your Own Dataset | [Six original synthetic humidity observations](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/fixtures/weather-replay.json) loaded into the SCO replay, with independent checks of the alert and reset | + |
+| Embedded Python | [Receipt history calculation](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/src/HolidayRush/Supplier.cls) and [12 comparisons with the organizer CSVs](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/receipt-history-verification-20261211.json) | + |
 | Docker Container Usage | [Compose configuration](https://github.com/Lweiqi878/lotline-for-crunchco/blob/3112801b5e7f295c6f8d64736839e72b75115a0a/compose.yaml) and [steps for trying the warehouse workflow](https://github.com/Lweiqi878/lotline-for-crunchco#run-the-isolated-demo) | + |
 | Video | [87-second SCO walkthrough with English captions](https://youtu.be/5n-8VoyAldI) | + |
