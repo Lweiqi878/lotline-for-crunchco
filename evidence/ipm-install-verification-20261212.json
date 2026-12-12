@@ -1,0 +1,42 @@
+{
+  "checked_utc": "2026-12-12T07:16:32.739530+00:00",
+  "base_commit": "548976de66dabddd2341edb954c3d1e979409283",
+  "sco": "Supply Chain Orchestrator Community 2026.1-1.7.3, IRIS 2026.1 Build 234U",
+  "isolated_sco_image_manifest": "sha256:6ff41ba17da63807b29f680dda4e1141ec0862ccd3ba14bde7c702115693906a",
+  "runtime_network": "none",
+  "namespace": "SC",
+  "package": "lotline-for-crunchco",
+  "version": "1.2.0",
+  "manifest_sha256": "495c3c6283a01445494ac53e1fc2a8f55009710d41e00eaec6568fc122285902",
+  "package_manager": {
+    "tag": "v0.10.10",
+    "url": "https://github.com/intersystems/ipm/releases/download/v0.10.10/zpm-0.10.10.xml",
+    "size": 1593780,
+    "sha256": "daa2adabd66b488f57187d29712e54b0c25bbe000794fbf2a35a882c458b788a",
+    "release_digest_verified": true
+  },
+  "procedure": [
+    "Installed the official IPM bootstrap in %SYS and enabled it in SC.",
+    "Loaded the source package using IPM and read its registered name and version from IPM.",
+    "Verified the compiled inventory, supplier and cube classes; the snapshot loader used the installed classes without recompiling them.",
+    "Imported the public contest snapshot, brought up both native KPIs, and checked authenticated routes with independent calculations over the organizer CSVs."
+  ],
+  "product_inventory_rows_at_package_install": {
+    "before": 0,
+    "after": 0
+  },
+  "organizer_fixture_rows": 9214,
+  "scenario_weather_observations": 6,
+  "scenario_weather_native_issues_created": 1,
+  "request_checks": {
+    "anonymous_health": 401,
+    "authorized_health": 200,
+    "invalid_requests": 3
+  },
+  "csv_comparisons": {
+    "inventory_choices": 48,
+    "supplier_rollups": 12,
+    "outstanding_lines": 338,
+    "receipt_history": 12
+  }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="lotline-for-crunchco.ZPM">
+    <Module>
+      <Name>lotline-for-crunchco</Name>
+      <Version>1.2.0</Version>
+      <Description>Warehouse decision APIs and analytics cubes for Supply Chain Orchestrator</Description>
+      <Keywords>supply-chain,warehouse,analytics</Keywords>
+      <Author>
+        <Person>Holiday Rush Desk contributors</Person>
+        <CopyrightDate>2026</CopyrightDate>
+        <License>MIT</License>
+      </Author>
+      <Packaging>module</Packaging>
+      <SystemRequirements Version="&gt;=2026.1"/>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="HolidayRush.PKG"/>
+    </Module>
+  </Document>
+</Export>

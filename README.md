@@ -30,6 +30,25 @@ Open the local URL printed by `serve_desk.py`. Choose **Peppermint Bark (8 oz)**
 
 The installation builds `HolidayRushSuppliers` and `HolidayRushWeather` and registers their KPI definitions through the SCO Analytics API. The check exercises the authenticated routes using temporary readers and validates the results with a separate calculation over the organizer CSVs. The local desk serves the fictional snapshot on a loopback address and uses a temporary, read-only IRIS user. For a shared deployment, configure the authenticated web application behind a TLS web gateway and assign `HolidayRushDeskReader` to the operator accounts.
 
+## Install the SCO server components with IPM
+
+The `lotline-for-crunchco` module installs the `HolidayRush` ObjectScript classes and analytics cube definitions into the current namespace. Use the `SC` namespace of Supply Chain Orchestrator on IRIS 2026.1 or later with [InterSystems Package Manager](https://github.com/intersystems/ipm/wiki/01.-Getting-started) available.
+
+On a fresh SCO Community image, install IPM in `%SYS` using the package manager’s installation guide. Then run `zpm "enable -map -ns SC"` from `%SYS` to enable IPM in the warehouse namespace. [SCO Community image guidance](https://community.intersystems.com/post/installing-ipm-supply-chain-orchestrator-community-image-and-packaging-sco-app-it)
+
+When the module appears in the Open Exchange package registry, install it from `SC` with `zpm "install lotline-for-crunchco"` and the community registry enabled. You can also install a source checkout by entering the absolute checkout path as seen from the IRIS host:
+
+```objectscript
+zn "SC"
+zpm "load /path/to/lotline-for-crunchco -v"
+zpm "list"
+write ##class(%Dictionary.CompiledClass).%ExistsId("HolidayRush.Supplier"),!
+```
+
+Check the module name and version in the list and confirm the final command prints `1`. The module deploys server code. An administrator can then call `Do $SYSTEM.Status.DisplayError(##class(HolidayRush.Setup).Provision())` from `SC` to create the authenticated endpoint and its reader role. For the contest snapshot in the isolated Docker environment, use `python tools/load_demo.py holiday-rush-demo ../official-challenge/dataset --use-installed-classes`, then run `tools/check_native.py` as shown above. That flag exercises the IPM-installed classes during the fixture load and API checks.
+
+[Installation and native SCO verification, using IPM 0.10.10](evidence/ipm-install-verification-20261212.json)
+
 ## Decide what to pick
 
 `GET /holiday-rush/inventory/next-lot/PART001?warehouse=LOC-WARE-001&asOf=2026-12-11`

@@ -16,6 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "HolidayRush"
+CLASS_FILES = (
+    "Inventory.cls", "Supplier.cls", "WeatherReading.cls", "Weather.cls", "Api.cls", "Snapshot.cls",
+    "Setup.cls", "SupplierFact.cls", "SupplierCube.cls", "WeatherCube.cls",
+)
 KPI_FILES = (ROOT / "config" / "supplier-kpi.json", ROOT / "config" / "weather-kpi.json")
 WEATHER_REPLAY = ROOT / "fixtures" / "weather-replay.json"
 WEB_DIR = "/usr/irissys/mgr/holiday-rush-desk"
@@ -162,7 +166,7 @@ def ingest_weather(container, mode, readings):
     return answers
 
 
-def load(container, dataset):
+def load(container, dataset, *, use_installed_classes=False):
     inspect(container)
     snapshot = build_snapshot(dataset)
     encoded = json.dumps(snapshot, separators=(",", ":")).encode("utf-8")
@@ -173,15 +177,19 @@ def load(container, dataset):
         with tempfile.TemporaryDirectory() as work:
             fixture = Path(work) / "fixture.json"
             fixture.write_bytes(encoded)
-            docker("cp", SOURCE, f"{container}:{remote}/classes")
             docker("cp", fixture, f"{container}:{remote}/fixture.json")
         program = []
-        for filename in ("Inventory.cls", "Supplier.cls", "WeatherReading.cls", "Weather.cls", "Api.cls", "Snapshot.cls",
-                         "Setup.cls", "SupplierFact.cls", "SupplierCube.cls", "WeatherCube.cls"):
-            program.extend([
-                f'Set status=$SYSTEM.OBJ.Load("{remote}/classes/{filename}","ck")',
-                "If status'=1 Do $SYSTEM.Status.DisplayError(status) Halt",
-            ])
+        if use_installed_classes:
+            for filename in CLASS_FILES:
+                name = f"HolidayRush.{filename.removesuffix('.cls')}"
+                program.append(f'If \'##class(%Dictionary.CompiledClass).%ExistsId("{name}") Write "Missing compiled class {name}",! Halt')
+        else:
+            docker("cp", SOURCE, f"{container}:{remote}/classes")
+            for filename in CLASS_FILES:
+                program.extend([
+                    f'Set status=$SYSTEM.OBJ.Load("{remote}/classes/{filename}","ck")',
+                    "If status'=1 Do $SYSTEM.Status.DisplayError(status) Halt",
+                ])
         program.append('Set status=##class(HolidayRush.Setup).Provision() If status\'=1 Do $SYSTEM.Status.DisplayError(status) Halt')
         program.append(f'Set counts=##class(HolidayRush.Snapshot).Install("{remote}/fixture.json","{digest}")')
         program.extend([
@@ -213,5 +221,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("container")
     parser.add_argument("dataset", type=Path)
+    parser.add_argument("--use-installed-classes", action="store_true",
+                        help="Use classes already installed in SC and skip the source compile step.")
     args = parser.parse_args()
-    print(json.dumps(load(args.container, args.dataset), indent=2))
+    print(json.dumps(load(args.container, args.dataset, use_installed_classes=args.use_installed_classes), indent=2))
