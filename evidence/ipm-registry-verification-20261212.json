@@ -1,0 +1,31 @@
+{
+  "verified_utc": "2026-12-12T07:29:16.036844+00:00",
+  "source": "https://github.com/Lweiqi878/lotline-for-crunchco/tree/v1.2.0",
+  "registry": {
+    "url": "https://pm.community.intersystems.com/download/lotline-for-crunchco/-/lotline-for-crunchco-1.2.0.tgz",
+    "http": 200,
+    "bytes": 499390,
+    "sha256": "68bc47b28bdc2a5355dcaf1c07dc5c46e52288e84ea9ad74990c48ebe4d57040",
+    "files_compared_to_github": 12
+  },
+  "installation": {
+    "environment": "Fresh vendor SCO 2026.1-1.7.3 container on InterSystems IRIS 2026.1",
+    "namespace": "SC",
+    "ipm_version": "0.10.10",
+    "method": "Download from the public registry, unpack the archive, and load it using IPM",
+    "installed_module": "lotline-for-crunchco",
+    "installed_version": "1.2.0",
+    "compiled_supplier_class_present": true,
+    "fixture_loaded_with_ipm_classes": true
+  },
+  "verification_against_organizer_csvs": {
+    "organizer_records_loaded": 9214,
+    "inventory_decisions": 48,
+    "supplier_rollups": 12,
+    "outstanding_order_lines": 338,
+    "supplier_receipt_histories": 12,
+    "registered_sco_kpis": 2,
+    "authenticated_health_http": 200,
+    "anonymous_health_http": 401
+  }
+}
