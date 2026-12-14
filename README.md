@@ -57,7 +57,7 @@ write ##class(%Dictionary.CompiledClass).%ExistsId("HolidayRush.Supplier"),!
 
 Check the module name and version in the list and confirm the final command prints `1`. The module deploys server code. An administrator can then call `Do $SYSTEM.Status.DisplayError(##class(HolidayRush.Setup).Provision())` from `SC` to create the authenticated endpoint and its reader role. For the contest snapshot in the isolated Docker environment, use `python tools/load_demo.py holiday-rush-demo ../official-challenge/dataset --use-installed-classes`, then run `tools/check_native.py` as shown above. That flag exercises the IPM-installed classes during the fixture load and API checks.
 
-[Clean SCO installation of the published registry archive](evidence/ipm-registry-verification-20261212.json).
+[Clean SCO installation of the published registry archive](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/ipm-registry-verification-20261212.json).
 
 ## Decide what to pick
 
@@ -120,5 +120,5 @@ python -m unittest discover -s tools -p "test_*.py"
 | Embedded Python | [Receipt history calculation](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/src/HolidayRush/Supplier.cls) and [12 comparisons with the organizer CSVs](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/receipt-history-verification-20261211.json) | + |
 | Docker Container Usage | [Compose configuration](https://github.com/Lweiqi878/lotline-for-crunchco/blob/3112801b5e7f295c6f8d64736839e72b75115a0a/compose.yaml) and [steps for trying the warehouse workflow](https://github.com/Lweiqi878/lotline-for-crunchco#run-the-isolated-demo) | + |
 | Video | [87-second SCO walkthrough with English captions](https://youtu.be/5n-8VoyAldI) | + |
-| IPM Package Deployment | [Open Exchange registry package v1.2.0](https://pm.community.intersystems.com/download/lotline-for-crunchco/-/lotline-for-crunchco-1.2.0.tgz) and [Clean SCO installation of the published registry archive](evidence/ipm-registry-verification-20261212.json) | + |
+| IPM Package Deployment | [Open Exchange registry package v1.2.0](https://pm.community.intersystems.com/download/lotline-for-crunchco/-/lotline-for-crunchco-1.2.0.tgz) and [Clean SCO installation of the published registry archive](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/ipm-registry-verification-20261212.json) | + |
 | Online Demo | [Try the interactive desk](https://lweiqi878.github.io/lotline-for-crunchco/) with read-only SCO responses. No credentials required. [Export and browser checks](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/online-demo-verification-20261214.json) | + |

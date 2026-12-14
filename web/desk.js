@@ -183,6 +183,7 @@ async function openOutstanding(supplierId, supplierName) {
     const result = await read("/suppliers/outstanding", { warehouse: site, asOf: day, supplier: supplierId });
     if (generation !== state.outstandingRefresh) return;
     orders.replaceChildren(...result.orders.map(orderCard));
+    if (document.activeElement === header) panel.scrollIntoView({ block: "start" });
     const count = result.orders.length;
     message.textContent = count ? `${count} purchase ${count === 1 ? "order" : "orders"} · As of ${dayLabel(day)}` : "No orders are outstanding on this review date.";
   } catch {
@@ -233,7 +234,7 @@ function renderLot(data) {
   if (data.selected) {
     const lot = data.selected;
     const head = element("div", "", "lot-line");
-    head.append(element("strong", `${numbers.format(lot.availableQuantity)} ${lot.unit.toLowerCase()} available`),
+    head.append(element("strong", `${numbers.format(lot.availableQuantity)} ${lot.unit === "Each" ? "units" : lot.unit.toLowerCase()} available`),
       element("span", `Expires ${dayLabel(lot.expirationTimestamp)}`, "pill"));
     const identification = lot.lotNumber ? `Lot ${lot.lotNumber}` : `Source record ${lot.recordUid}`;
     result.replaceChildren(head, cutoff, element("span", identification, "source-id"));

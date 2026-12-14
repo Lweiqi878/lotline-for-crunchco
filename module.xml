@@ -3,7 +3,7 @@
   <Document name="lotline-for-crunchco.ZPM">
     <Module>
       <Name>lotline-for-crunchco</Name>
-      <Version>1.2.0</Version>
+      <Version>1.3.0</Version>
       <Description>Warehouse decision APIs and analytics cubes for Supply Chain Orchestrator</Description>
       <Keywords>supply-chain,warehouse,analytics</Keywords>
       <Author>

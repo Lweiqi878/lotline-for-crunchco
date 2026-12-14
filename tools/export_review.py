@@ -101,12 +101,6 @@ def render(data):
     end = app.index("function totals(", start)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     script = app[:start] + adapter.rstrip() + "\n\n\n" + app[end:]
-    # In an instant replay, scrolling an empty panel can leave the first order
-    # below the fold. Align the panel when the complete list is in the document.
-    marker = "orders.replaceChildren(...result.orders.map(orderCard));"
-    require(script.count(marker) == 1, "order rendering")
-    script = script.replace(marker, marker + '\n    if (document.activeElement === header) panel.scrollIntoView({ block: "start" });')
-    script = script.replace('${lot.unit.toLowerCase()} available', '${lot.unit === "Each" ? "units" : lot.unit.toLowerCase()} available')
     require("fetch(" not in script and "</script" not in script.lower(), "offline reader")
     head = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:,">
