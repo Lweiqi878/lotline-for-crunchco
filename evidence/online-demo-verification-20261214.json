@@ -1,0 +1,59 @@
+{
+  "demonstration": "Lotline for CrunchCo",
+  "url": "https://lweiqi878.github.io/lotline-for-crunchco/",
+  "tested_utc_date": "2026-12-14",
+  "source_commit": "52e37317c18ae7703ff31113a1ae4ee4fc294bdb",
+  "deployment": "https://github.com/Lweiqi878/lotline-for-crunchco/actions/runs/49295578412",
+  "scope": "Interactive read-only replay of checked SCO responses. 25 December projects outstanding orders using only receipts known on 11 December. The synthetic humidity replay covers 11 December only.",
+  "source": {
+    "image": "Supply Chain Orchestrator Community 2026.1.0.234.1com",
+    "organizer_data": "https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset",
+    "loaded_rows": 9214,
+    "native_api_http": 200,
+    "inventory_decisions": 48,
+    "supplier_rollups": 12,
+    "short_lines": 338,
+    "receipt_histories": 12,
+    "scenario_humidity_observations": 6,
+    "reproduction": "A test using a six-second health interval reported an IRIS alert after startup. A clean restart restored healthy status. A second isolated instance using the default image health settings stayed healthy during the full data load, checks and export. Both runs produced identical figures and HTML."
+  },
+  "export": {
+    "page_sha256": "f3e1dbac1776bee7588d4a599a51657194bbc1ab3ad4badb4d669b1bd71e2bb2",
+    "fixture_sha256": "80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82",
+    "dates": [
+      "2026-12-11",
+      "2026-12-25"
+    ],
+    "catalog_size": 24,
+    "open_lines": 338,
+    "same_digest_after_local_container_restart": true,
+    "anonymous_http": 200,
+    "anonymous_bytes_identical": true,
+    "data_license_http": 200,
+    "same_digest_from_fresh_compose_instance": true
+  },
+  "browser_checks": {
+    "product_date_pairs": 48,
+    "supplier_date_pairs": 12,
+    "outstanding_orders_by_review_date": [
+      32,
+      138
+    ],
+    "line_rows_across_dates": 338,
+    "viewport_widths_px": [
+      1440,
+      1024,
+      880,
+      740,
+      590,
+      480,
+      390,
+      320
+    ],
+    "keyboard_open_and_close": true,
+    "additional_network_requests": 0,
+    "page_errors": 0,
+    "script": "evidence/online-demo-check-20261214.js",
+    "repeat": "Run playwright-cli open about:blank and playwright-cli run-code --filename=evidence/online-demo-check-20261214.js from the repository root with output/playwright available for screenshots."
+  }
+}

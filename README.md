@@ -1,10 +1,20 @@
 # Lotline for CrunchCo
 
+[Open the interactive desk](https://lweiqi878.github.io/lotline-for-crunchco/) · No sign-in or installation required. [Watch the 87-second walkthrough](https://youtu.be/5n-8VoyAldI)
+
 ## TL;DR
 
 Lotline gives the CrunchCo warehouse operator three decisions on native InterSystems Supply Chain Orchestrator data. Find the next safe lot, open the outstanding lines to discuss with a supplier, and follow up on elevated outdoor humidity. The warehouse desk reads directly from IRIS. Its two analytics cubes drive SCO business KPIs, and the weather workflow opens native SCO issues.
 
 ![Holiday Rush Desk on a desktop](https://raw.githubusercontent.com/Lweiqi878/lotline-for-crunchco/3112801b5e7f295c6f8d64736839e72b75115a0a/evidence/desk-desktop-20261207.png)
+
+## Try a supplier call
+
+1. In the [online desk](https://lweiqi878.github.io/lotline-for-crunchco/), select **Review Golden Oven orders**. The first order is short 300 Gingerbread House Kits. Check the December 6 due date and the supplier's history of 215 completed orders before calling.
+2. Close the order list and choose **Peppermint Bark (8 oz)**. The first lot that clears the 21-day hold has 1,560 units and expires on January 2.
+3. Change **Review date** from December 11 to December 25. Outstanding orders rise from 32 to 138 if no further receipts arrive. The moisture card has no reading for that date.
+
+The hosted desk uses the application’s interface with read-only responses exported from a local SCO instance. The export covers all 24 products and six suppliers. The December 25 projection holds receipts fixed at the December 11 snapshot. Humidity readings come from a synthetic replay. The public page makes no live requests to IRIS or a weather service.
 
 ## Run the isolated demo
 
@@ -95,6 +105,13 @@ The NWS view uses a separate history for live outdoor observations at Harrisburg
 
 Development and verification were assisted by OpenAI Codex. The walkthrough and screenshots are from the verified evaluation build, labeled Holiday Rush Desk in the application.
 
+To reproduce the hosted demo, leave the isolated container running after loading the organizer snapshot. The exporter checks the fixture digest, reconciles the results with the organizer CSVs and writes a self-contained page plus the data license. The tests also check that the published page matches the application source.
+
+```text
+python tools/export_review.py holiday-rush-demo ../official-challenge/dataset --out review
+python -m unittest discover -s tools -p "test_*.py"
+```
+
 ## Bonus Table
 
 | Bonus Title | Proof | Added |
@@ -104,3 +121,4 @@ Development and verification were assisted by OpenAI Codex. The walkthrough and 
 | Docker Container Usage | [Compose configuration](https://github.com/Lweiqi878/lotline-for-crunchco/blob/3112801b5e7f295c6f8d64736839e72b75115a0a/compose.yaml) and [steps for trying the warehouse workflow](https://github.com/Lweiqi878/lotline-for-crunchco#run-the-isolated-demo) | + |
 | Video | [87-second SCO walkthrough with English captions](https://youtu.be/5n-8VoyAldI) | + |
 | IPM Package Deployment | [Open Exchange registry package v1.2.0](https://pm.community.intersystems.com/download/lotline-for-crunchco/-/lotline-for-crunchco-1.2.0.tgz) and [Clean SCO installation of the published registry archive](evidence/ipm-registry-verification-20261212.json) | + |
+| Online Demo | [Try the interactive desk](https://lweiqi878.github.io/lotline-for-crunchco/) with read-only SCO responses. No credentials required. [Export and browser checks](https://github.com/Lweiqi878/lotline-for-crunchco/blob/main/evidence/online-demo-verification-20261214.json) | + |
