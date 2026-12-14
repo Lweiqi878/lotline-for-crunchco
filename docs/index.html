@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lotline for CrunchCo · Warehouse demo</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <style>:root {
+  --paper: #f2f1e9;
+  --card: #fffdf8;
+  --ink: #192d27;
+  --muted: #52645d;
+  --line: #d8ded4;
+  --pine: #143c33;
+  --green: #26705b;
+  --wash: #e9f2e8;
+  --rust: #853b1a;
+  --warm: #f9ede0;
+  --radius: 14px;
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.25rem; }
+body { margin: 0; background: var(--paper); }
+a { color: inherit; }
+button, input, select { font: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #147764;
+  outline-offset: 4px;
+}
+.shell { max-width: 1350px; width: calc(100% - 88px); margin-inline: auto; }
+.masthead { background: var(--pine); color: #faf8ea; }
+.masthead-inner { min-height: 60px; display: flex; gap: 24px; justify-content: space-between; align-items: center; }
+.brand { font-size: 17px; font-weight: 750; white-space: nowrap; text-decoration: none; display: flex; gap: 9px; align-items: center; }
+.brand-tail { font-weight: 500; color: #ccded3; }
+.mark { width: 19px; height: 16px; border: 2px solid #efcb92; border-radius: 2px 2px 4px 4px; transform: translateY(2px); position: relative; }
+.mark::after { content: ""; position: absolute; inset: -2px 4px 1px; border-inline: 1px solid #efcb92; }
+.masthead nav { display: flex; gap: 9px; }
+.masthead nav a { padding: 8px 11px; border-radius: 5px; color: #eef4ed; font-size: 14px; text-decoration: none; }
+.masthead nav a:hover { background: #285247; }
+.masthead a:focus-visible { outline-color: #efcb92; }
+.intro { display: flex; gap: 32px; justify-content: space-between; align-items: end; padding: 35px 0 25px; }
+.eyebrow { margin: 0 0 7px; color: var(--green); text-transform: uppercase; font-size: 11px; font-weight: 780; letter-spacing: .115em; }
+h1, h2, p { margin: 0; }
+h1 { font: 600 clamp(2.55rem, 4.8vw, 4.2rem)/1.02 Georgia, serif; letter-spacing: -.05em; }
+h2 { font: 600 clamp(1.4rem, 2.25vw, 1.84rem)/1.18 Georgia, serif; letter-spacing: -.022em; }
+.subtitle { margin-top: 11px; color: var(--muted); }
+.date-control { min-width: 184px; }
+label { font-size: 13px; font-weight: 700; color: var(--ink); }
+.date-control label, .select-field label { display: block; margin-bottom: 4px; }
+.date-control p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+input, select { max-width: 100%; color: var(--ink); background: #fffcf5; border: 1px solid #b8c5ba; border-radius: 7px; min-height: 40px; padding: 6px 10px; }
+input { width: 100%; }
+
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 15px; }
+.signal { min-width: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: start; text-align: left; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 16px 12px; cursor: pointer; color: var(--ink); }
+.signal:hover { border-color: var(--green); }
+.signal-warm { background: #fcf5eb; border-color: #e7d5bf; }
+.signal span { font-size: 13px; font-weight: 760; }
+.signal strong { font-size: clamp(25px, 3vw, 40px); line-height: 1.1; margin: 4px 0 3px; font-weight: 730; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.signal small { color: var(--muted); font-size: 12px; }
+.operations { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 15px; margin-bottom: 15px; }
+.panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 17px 18px; }
+.panel-header { display: flex; gap: 10px; justify-content: space-between; align-items: start; margin-block-end: 13px; }
+.panel-header .eyebrow { margin-bottom: 3px; }
+.panel .select-field select { width: 100%; }
+.lot-result { margin-top: 13px; padding: 12px; min-height: 96px; border-radius: 9px; border: 1px solid #d1ddcc; background: var(--wash); }
+.lot-result[data-status="no_eligible_lot"], .lot-result[data-status="error"] { background: var(--warm); border-color: #ebd4b6; }
+.lot-line { display: flex; gap: 6px 12px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.lot-line strong { font-size: 18px; }
+.lot-meta { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.source-id { display: block; margin-top: 4px; overflow-wrap: anywhere; color: var(--muted); font: 12px/1.45 "Cascadia Mono", monospace; }
+.lot-counts { margin: 11px 0 0; display: grid; gap: 6px 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lot-counts[hidden] { display: none; }
+.lot-counts div { display: flex; align-items: baseline; gap: 6px; border-top: 1px solid var(--line); padding-top: 4px; }
+.lot-counts dt { font-size: 12px; color: var(--muted); }
+.lot-counts dd { order: -1; margin: 0; font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.mode-label, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.weather .panel-header select { width: auto; min-height: 35px; font-size: 13px; }
+.weather-reading { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
+.weather-reading strong { font-size: 32px; line-height: 1.12; letter-spacing: -.04em; }
+.pill { display: inline-block; padding: 3px 7px; border-radius: 6px; color: #245546; background: #e7f1e7; font-size: 11px; font-weight: 760; }
+.pill.warn { color: #763b18; background: #fae8d0; }
+.plot { position: relative; display: grid; gap: 21px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; align-items: end; height: 88px; padding: 0 5px; margin-top: 9px; border-bottom: 1px solid #aebeb1; }
+.plot::after { content: ""; position: absolute; inset: 20% 0 auto; border-top: 1px dashed #a8734d; pointer-events: none; }
+.plot-bar { height: max(2px, var(--rh)); display: block; background: #6a9d88; border-radius: 3px 3px 0 0; }
+.plot-bar.elevated { background: #a75c28; }
+.plot-label { display: flex; gap: 10px; justify-content: space-between; color: var(--muted); font-size: 11px; padding-top: 2px; }
+.weather-source { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.weather-alert { background: #fcf0df; color: #59381f; border-left: 3px solid #a35a27; border-radius: 4px; margin-top: 10px; padding: 7px 9px; font-size: 13px; }
+.weather-alert strong { display: block; }
+.empty { color: var(--muted); font-size: 14px; }
+.empty.error { color: var(--rust); }
+
+.suppliers .panel-header { align-items: end; margin-bottom: 6px; }
+#supplier-summary, .footnote { color: var(--muted); font-size: 13px; }
+.supplier-detail { padding: 4px 2px; border: 0; background: transparent; color: var(--pine); font-weight: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: #6a9d88; text-underline-offset: 3px; }
+.supplier-detail::after { content: "›"; margin-left: 5px; color: var(--green); font-size: 1.1em; }
+.supplier-detail:hover, .supplier-detail[aria-expanded="true"] { color: var(--green); }
+.outstanding-panel { margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f5f7f0; }
+.outstanding-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.outstanding-header h3 { margin: 0 0 3px; font: 600 1.32rem/1.22 Georgia, serif; overflow-wrap: anywhere; }
+.outstanding-header button { background: var(--card); color: var(--pine); border: 1px solid #b8c5ba; border-radius: 6px; padding: 3px 10px; min-height: 34px; cursor: pointer; }
+.lead-time-history { margin: 12px 0; padding: 10px 11px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.lead-time-history h4 { margin: 0; color: var(--pine); font-size: 14px; }
+.lead-time-history p { margin: 4px 0 0; }
+.lead-time-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 9px 0 0; }
+.lead-time-values[hidden] { display: none; }
+.lead-time-values dt { font-size: 11px; color: var(--muted); }
+.lead-time-values dd { margin: 2px 0 0; color: var(--pine); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.outstanding-orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; gap: 12px; margin-top: 10px; }
+.outstanding-order { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.outstanding-order > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; padding: 8px 11px; color: var(--muted); background: #edf2e9; border-radius: 7px 7px 0 0; font-size: 13px; }
+.outstanding-order h4 { margin: 0; color: var(--ink); font: 700 13px/1.45 "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+.outstanding-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 13px; padding: 9px 11px; border-top: 1px solid var(--line); }
+.outstanding-item { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.outstanding-item small { display: block; color: var(--muted); font-size: 11px; }
+.outstanding-quantities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.outstanding-quantities dt { color: var(--muted); font-size: 11px; }
+.outstanding-quantities dd { margin: 0; font-size: 13px; font-weight: 660; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.outstanding-quantities div:last-child dd { color: var(--rust); }
+@media (max-width: 565px) {
+  .outstanding-panel { padding: 11px; }
+  .outstanding-line { grid-template-columns: minmax(0, 1fr); }
+}
+.table-scroll { overflow-x: auto; }
+table { width: 100%; min-width: 530px; border-collapse: collapse; margin-top: 11px; }
+th, td { text-align: left; vertical-align: middle; padding: 8px 8px; border-bottom: 1px solid #e4e8df; font-size: 14px; }
+thead th { font-size: 12px; color: var(--muted); background: #edf2e9; border-bottom-color: var(--line); white-space: nowrap; }
+tbody th { font-weight: 660; }
+.rate-col { width: 30%; }
+.rate-cell { display: flex; gap: 8px; width: 100%; align-items: center; }
+.rate-cell span { font-size: 13px; width: 47px; text-align: right; flex: 0 0 47px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+progress { flex: 1 1 auto; min-width: 40px; max-width: 220px; height: 7px; appearance: none; border: 0; accent-color: var(--green); border-radius: 10px; background: #e3ebe0; }
+progress::-webkit-progress-bar { border-radius: 10px; background: #e3ebe0; }
+progress::-webkit-progress-value { border-radius: 10px; background: #367a64; }
+progress.warn::-webkit-progress-value { background: #ab642e; }
+progress::-moz-progress-bar { border-radius: 10px; background: #367a64; }
+progress.warn::-moz-progress-bar { background: #ab642e; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num.flag { color: var(--rust); font-weight: 690; }
+.footnote { margin-top: 10px; }
+.footer { padding: 15px 0 23px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; }
+.skip { position: fixed; top: 6px; left: 6px; transform: translateY(-160%); z-index: 1; padding: 8px 12px; background: var(--card); }
+.skip:focus { transform: none; }
+
+@media (max-width: 870px) {
+  .shell { width: calc(100% - 42px); }
+  .intro { padding-top: 26px; }
+  .operations { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 565px) {
+  .shell { width: calc(100% - 24px); }
+  .masthead-inner { align-items: start; flex-direction: column; padding: 10px 0 5px; gap: 3px; }
+  .brand-tail { font-size: 13px; }
+  .masthead nav { gap: 2px; }
+  .masthead nav a { padding: 6px 9px; }
+  .intro { gap: 12px; align-items: start; flex-direction: column; padding: 22px 0 16px; }
+  h1 { font-size: clamp(2.43rem, 10vw, 3rem); }
+  .subtitle { font-size: 14px; }
+  .date-control { min-width: 160px; }
+  .overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+  .signal { padding: 9px; }
+  .signal:last-child { grid-column: 1/-1; }
+  .signal span { font-size: 12px; }
+  .signal small { font-size: 11px; }
+  .panel { padding: 12px; }
+  .weather .panel-header { gap: 3px; flex-wrap: wrap; }
+  .lot-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  table { min-width: 0; table-layout: fixed; }
+  th, td { padding: 7px 3px; font-size: 12px; overflow-wrap: anywhere; }
+  thead th { white-space: normal; font-size: 11px; }
+  thead th:first-child { width: 41%; }
+  .rate-col { width: 18%; }
+  .rate-cell progress { display: none; }
+  .rate-cell span { flex-basis: auto; width: auto; font-size: 12px; }
+  .footer { flex-wrap: wrap; }
+}
+
+.brief {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 15px;
+  padding: 14px 16px;
+  background: #e3ece1;
+  color: var(--pine);
+  border-left: 4px solid var(--green);
+  border-radius: 3px 12px 12px 3px;
+  font-size: 14px;
+}
+.brief strong { display: block; margin-bottom: 2px; }
+.brief button {
+  flex: none;
+  font-weight: 650;
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: var(--pine);
+  color: white;
+  cursor: pointer;
+}
+.brief button:hover { background: var(--green); }
+.brief button:disabled { display: none; }
+.replay-label { font-size: 12px; color: var(--muted); }
+.date-control select { width: 100%; }
+@media (max-width: 720px) {
+  .brief { align-items: start; flex-direction: column; gap: 10px; font-size: 13px; }
+  .brief button { min-height: 42px; }
+  .date-control { width: 100%; }
+}
+@media (min-width: 566px) and (max-width: 720px) {
+  .date-control { width: 225px; flex-shrink: 0; }
+}
+</style>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the desk</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#main"><span class="mark" aria-hidden="true"></span> CrunchCo<span class="brand-tail"> / Warehouse desk</span></a>
+      <nav aria-label="Desk sections">
+        <a href="#inventory">Inventory</a>
+        <a href="#suppliers">Suppliers</a>
+        <a href="#weather">Weather</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="desk-title">
+      <div>
+        <p class="eyebrow">Harrisburg · Read-only SCO demo</p>
+        <h1 id="desk-title">Holiday Rush Desk</h1>
+        <p class="subtitle">Pick the next safe lot, chase missing orders and check outdoor moisture.</p>
+      </div>
+      <div class="date-control">
+        <label for="as-of">Review date</label>
+        <select id="as-of"><option value="2026-12-11">11 Dec 2026 · Snapshot</option><option value="2026-12-25">25 Dec 2026 · Projection</option></select>
+        <p id="date-note">CrunchCo contest snapshot</p>
+      </div>
+    </section>
+
+    <aside class="brief" aria-label="Review notes"><div id="handover" aria-live="polite"></div><button id="inspect-bakery" type="button">Review Golden Oven orders</button></aside>
+    <section class="overview" aria-label="Warehouse summary">
+      <a class="signal" href="#suppliers">
+        <span>Received on time</span>
+        <strong id="on-time-rate">—</strong>
+        <small id="on-time-detail">Loading supplier orders</small>
+      </a>
+      <button class="signal signal-warm" id="show-incomplete" type="button">
+        <span>Orders still short</span>
+        <strong id="short-orders">—</strong>
+        <small>Show suppliers with outstanding orders</small>
+      </button>
+      <a class="signal" href="#weather">
+        <span>Outdoor relative humidity</span>
+        <strong id="humidity-summary">—</strong>
+        <small id="humidity-summary-note">Loading weather source</small>
+      </a>
+    </section>
+
+    <div class="operations">
+      <section id="inventory" class="panel" aria-labelledby="inventory-heading">
+        <header class="panel-header"><div><p class="eyebrow">Warehouse picking</p><h2 id="inventory-heading">Next safe lot</h2></div></header>
+        <div class="select-field">
+          <label for="product">Product</label>
+          <select id="product" disabled><option>Loading inventory catalog</option></select>
+        </div>
+        <div id="lot-result" class="lot-result" aria-live="polite">
+          <p class="empty">Reading lot records in Supply Chain Orchestrator.</p>
+        </div>
+        <dl id="lot-counts" class="lot-counts" hidden></dl>
+      </section>
+
+      <section id="weather" class="panel weather" aria-labelledby="weather-heading">
+        <header class="panel-header">
+          <div><p class="eyebrow">Station KMDT</p><h2 id="weather-heading">Moisture watch</h2></div>
+          <span class="replay-label">Scenario replay</span>
+          <select hidden id="weather-source"><option value="replay">Scenario replay</option></select>
+        </header>
+        <div id="weather-result" aria-live="polite"><p class="empty">Reading weather history.</p></div>
+      </section>
+    </div>
+
+    <section id="suppliers" class="panel suppliers" aria-labelledby="suppliers-heading">
+      <header class="panel-header">
+        <div><p class="eyebrow">Inbound orders</p><h2 id="suppliers-heading">Supplier performance</h2></div>
+        <div class="select-field"><label for="supplier-filter">Show</label>
+          <select id="supplier-filter"><option value="all">All suppliers</option><option value="incomplete">With outstanding orders</option></select>
+        </div>
+      </header>
+      <p id="supplier-summary" aria-live="polite">Loading due purchase orders.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable supplier table">
+        <table>
+          <caption class="sr-only">On-time delivery performance for purchase orders due by the review date</caption>
+          <thead><tr><th scope="col">Supplier</th><th scope="col" class="rate-col">On time</th><th scope="col" class="num">Due</th><th scope="col" class="num">Late</th><th scope="col" class="num">Still short</th></tr></thead>
+          <tbody id="supplier-body"></tbody>
+        </table>
+      </div>
+      <p class="footnote">An order counts as on time when all lines arrived in full by its due date.</p>
+      <section id="outstanding-panel" class="outstanding-panel" aria-labelledby="outstanding-heading" hidden>
+        <header class="outstanding-header">
+          <h3 id="outstanding-heading" tabindex="-1"></h3>
+          <button id="close-outstanding" type="button">Close</button>
+        </header>
+        <p id="outstanding-status" class="footnote" aria-live="polite"></p>
+        <div class="lead-time-history">
+          <h4>Supplier receipt history</h4>
+          <p id="lead-time-status" class="footnote" aria-live="polite"></p>
+          <dl id="lead-time-values" class="lead-time-values" hidden></dl>
+        </div>
+        <div id="outstanding-orders" class="outstanding-orders"></div>
+      </section>
+    </section>
+    <footer class="footer"><span>Read-only responses exported from SCO · <a href="https://github.com/Lweiqi878/lotline-for-crunchco#run-the-isolated-demo">Run with IRIS</a></span><a href="./DATA-LICENSE.txt">CrunchCo data license</a></footer>
+  </main>
+<script type="application/json" id="review-data">{"snapshot":"80f1db17d169c184b44388e53aaedeb821f8e1ccbe1b2edcc2d28e378b4a1e82","days":{"2026-12-11":{"lots":{"PROD001":{"productId":"PROD001","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD002":{"productId":"PROD002","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD003":{"productId":"PROD003","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD004":{"productId":"PROD004","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD005":{"productId":"PROD005","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD006":{"productId":"PROD006","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD007":{"productId":"PROD007","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD008":{"productId":"PROD008","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-01","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PART001":{"productId":"PART001","status":"pick","selected":{"recordUid":"179458b8-4e8d-4c9a-9d5d-e45fe68c8012","expirationTimestamp":"2028-01-14 14:42:00","availableQuantity":10,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":7,"noStock":1,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PART002":{"productId":"PART002","status":"pick","selected":{"recordUid":"1c9129bd-4003-4e36-a232-46e49e7400e1","expirationTimestamp":"2027-01-02 16:48:00","availableQuantity":1560,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":3}},"PART003":{"productId":"PART003","status":"pick","selected":{"recordUid":"111f92ef-a269-4ef6-8e60-475015b0d418","expirationTimestamp":"2027-01-11 14:26:00","availableQuantity":2960,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":5}},"PART004":{"productId":"PART004","status":"pick","selected":{"recordUid":"7c6c1fec-05e8-4c04-864c-c1be8d6d942e","expirationTimestamp":"2027-01-04 16:46:00","availableQuantity":93,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":4,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":4}},"PART005":{"productId":"PART005","status":"pick","selected":{"recordUid":"efc9a110-86dc-4a39-a477-10e2a92ae18d","expirationTimestamp":"2027-01-09 08:13:00","availableQuantity":210,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":4}},"PART006":{"productId":"PART006","status":"pick","selected":{"recordUid":"ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74","expirationTimestamp":"2027-01-10 12:46:00","availableQuantity":250,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":5,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":3}},"PART007":{"productId":"PART007","status":"pick","selected":{"recordUid":"0ffff886-2f11-440c-838c-7936e1f4c0b0","expirationTimestamp":"2027-01-11 11:01:00","availableQuantity":1880,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":4,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":3}},"PART008":{"productId":"PART008","status":"pick","selected":{"recordUid":"992db0b1-e51d-49d3-8538-01541d1e12ad","expirationTimestamp":"2027-01-11 09:28:00","availableQuantity":60,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":5,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":3}},"PART009":{"productId":"PART009","status":"pick","selected":{"recordUid":"51ca52a8-a489-4d56-87fe-01083852c8cb","expirationTimestamp":"2027-01-24 11:05:00","availableQuantity":300,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":5}},"PART010":{"productId":"PART010","status":"pick","selected":{"recordUid":"6742eed0-28ce-41d8-9e13-4f691b079fe2","expirationTimestamp":"2027-01-03 11:24:00","availableQuantity":1804,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":3}},"PART011":{"productId":"PART011","status":"pick","selected":{"recordUid":"d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab","expirationTimestamp":"2027-01-06 09:51:00","availableQuantity":190,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":5}},"PART012":{"productId":"PART012","status":"pick","selected":{"recordUid":"8cd72e81-7c4b-453c-bb15-e2a4f21740c0","expirationTimestamp":"2027-01-05 09:44:00","availableQuantity":810,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":4,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":4}},"PART013":{"productId":"PART013","status":"pick","selected":{"recordUid":"6d9a80a5-f2c8-484d-b9bd-c040b7e480ee","expirationTimestamp":"2027-01-11 13:30:00","availableQuantity":360,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":3}},"PART014":{"productId":"PART014","status":"pick","selected":{"recordUid":"05889868-3f55-44bb-983c-ad194380f269","expirationTimestamp":"2027-01-27 13:15:00","availableQuantity":950,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":5}},"PART015":{"productId":"PART015","status":"pick","selected":{"recordUid":"263260df-84be-437a-b740-1f8270d31c72","expirationTimestamp":"2027-01-11 16:17:00","availableQuantity":1650,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":4,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":2}},"PART016":{"productId":"PART016","status":"pick","selected":{"recordUid":"19c886cf-d4f4-49d1-9bdd-8bd3ce62d085","expirationTimestamp":"2027-01-25 15:42:00","availableQuantity":1280,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-01","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":2}}},"suppliers":[{"dueOrders":237,"scoredOrders":237,"onTimeOrders":219,"deliveredLate":14,"stillIncomplete":4,"unscored":0,"supplierId":"SUP-0001","supplierName":"North Pole Confections","onTimePercent":92.4},{"dueOrders":221,"scoredOrders":221,"onTimeOrders":128,"deliveredLate":87,"stillIncomplete":6,"unscored":0,"supplierId":"SUP-0002","supplierName":"Golden Oven Bakery","onTimePercent":57.9},{"dueOrders":209,"scoredOrders":209,"onTimeOrders":178,"deliveredLate":23,"stillIncomplete":8,"unscored":0,"supplierId":"SUP-0003","supplierName":"Cocoa Ridge Chocolatiers","onTimePercent":85.2},{"dueOrders":195,"scoredOrders":195,"onTimeOrders":173,"deliveredLate":14,"stillIncomplete":8,"unscored":0,"supplierId":"SUP-0004","supplierName":"Harvest Hollow Nut Co.","onTimePercent":88.7},{"dueOrders":199,"scoredOrders":199,"onTimeOrders":111,"deliveredLate":85,"stillIncomplete":3,"unscored":0,"supplierId":"SUP-0005","supplierName":"Prairie Crunch Snacks","onTimePercent":55.8},{"dueOrders":206,"scoredOrders":206,"onTimeOrders":197,"deliveredLate":6,"stillIncomplete":3,"unscored":0,"supplierId":"SUP-0006","supplierName":"Ribbon & Box Packaging","onTimePercent":95.6}],"orders":{"SUP-0001":[{"orderId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc","dueDate":"2026-12-05","lines":[{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-10","lineNumber":10,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":390,"received":0,"short":390},{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-30","lineNumber":30,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":220,"received":0,"short":220}]},{"orderId":"179fa775-a8c4-45c1-8e75-20094692d170","dueDate":"2026-12-08","lines":[{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":330,"received":0,"short":330},{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":390,"received":0,"short":390}]},{"orderId":"806a90f4-bec8-4346-afc6-6bc8d32e944e","dueDate":"2026-12-11","lines":[{"lineId":"806a90f4-bec8-4346-afc6-6bc8d32e944e-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":110,"received":0,"short":110}]},{"orderId":"e12842a2-7b38-4967-b9dd-b3eea74f5fbd","dueDate":"2026-12-11","lines":[{"lineId":"e12842a2-7b38-4967-b9dd-b3eea74f5fbd-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":310,"received":0,"short":310}]}],"SUP-0002":[{"orderId":"999cefd0-3134-4166-8867-c8cb2d52f99f","dueDate":"2026-12-06","lines":[{"lineId":"999cefd0-3134-4166-8867-c8cb2d52f99f-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"01d01324-248a-431e-8675-f81c3da17c75","dueDate":"2026-12-07","lines":[{"lineId":"01d01324-248a-431e-8675-f81c3da17c75-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":120,"received":0,"short":120}]},{"orderId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95","dueDate":"2026-12-08","lines":[{"lineId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":190,"received":0,"short":190}]},{"orderId":"f78e134d-0138-407e-8913-b28b1228d1f3","dueDate":"2026-12-08","lines":[{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-30","lineNumber":30,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":280,"received":0,"short":280}]},{"orderId":"ebae7263-4cf0-41a3-a43e-8e3f76e1e2bb","dueDate":"2026-12-10","lines":[{"lineId":"ebae7263-4cf0-41a3-a43e-8e3f76e1e2bb-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"1eac0a82-8d3c-4edd-8b16-587b499c7a0b","dueDate":"2026-12-11","lines":[{"lineId":"1eac0a82-8d3c-4edd-8b16-587b499c7a0b-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":210,"received":0,"short":210}]}],"SUP-0003":[{"orderId":"34369205-9e30-48f9-b09c-16cee8b82bdf","dueDate":"2026-12-02","lines":[{"lineId":"34369205-9e30-48f9-b09c-16cee8b82bdf-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":280,"received":0,"short":280}]},{"orderId":"91e950b1-a5b6-4661-bc9a-8d4278eae751","dueDate":"2026-12-04","lines":[{"lineId":"91e950b1-a5b6-4661-bc9a-8d4278eae751-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"91e950b1-a5b6-4661-bc9a-8d4278eae751-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":120,"received":0,"short":120}]},{"orderId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e","dueDate":"2026-12-08","lines":[{"lineId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"5ee65ed4-9385-420b-9ee1-0738dd4058e4","dueDate":"2026-12-08","lines":[{"lineId":"5ee65ed4-9385-420b-9ee1-0738dd4058e4-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"e249b73b-934b-45ba-aa11-22aadee9ef3b","dueDate":"2026-12-08","lines":[{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":300,"received":0,"short":300},{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-30","lineNumber":30,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054","dueDate":"2026-12-09","lines":[{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":420,"received":0,"short":420},{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":190,"received":0,"short":190},{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-30","lineNumber":30,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"2f68421d-1b40-48d9-ad24-8b4606521a6e","dueDate":"2026-12-10","lines":[{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":60,"received":0,"short":60},{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-30","lineNumber":30,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":440,"received":0,"short":440}]},{"orderId":"41c236b0-1564-4940-8c54-e8751d2aeaf8","dueDate":"2026-12-11","lines":[{"lineId":"41c236b0-1564-4940-8c54-e8751d2aeaf8-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":240,"received":0,"short":240}]}],"SUP-0004":[{"orderId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5","dueDate":"2026-12-05","lines":[{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":460,"received":0,"short":460},{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":190,"received":0,"short":190}]},{"orderId":"1e204901-46dc-4c58-b77e-dc3c67f97b22","dueDate":"2026-12-06","lines":[{"lineId":"1e204901-46dc-4c58-b77e-dc3c67f97b22-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":150,"received":0,"short":150},{"lineId":"1e204901-46dc-4c58-b77e-dc3c67f97b22-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":180,"received":0,"short":180}]},{"orderId":"558b9f32-4e6e-4752-a08f-b58757439b20","dueDate":"2026-12-07","lines":[{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":220,"received":0,"short":220},{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-30","lineNumber":30,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"4fae028c-93f3-4528-b233-99d91d4b3bc2","dueDate":"2026-12-10","lines":[{"lineId":"4fae028c-93f3-4528-b233-99d91d4b3bc2-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":160,"received":0,"short":160}]},{"orderId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e","dueDate":"2026-12-10","lines":[{"lineId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":470,"received":0,"short":470},{"lineId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e-20","lineNumber":20,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"01ac1c54-93bf-4164-8cdc-500647159ff0","dueDate":"2026-12-11","lines":[{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-10","lineNumber":10,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":310,"received":0,"short":310},{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":260,"received":0,"short":260}]},{"orderId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53","dueDate":"2026-12-11","lines":[{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":360,"received":0,"short":360}]},{"orderId":"88f3e10f-4b96-424f-83e3-8af5208c483e","dueDate":"2026-12-11","lines":[{"lineId":"88f3e10f-4b96-424f-83e3-8af5208c483e-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":80,"received":0,"short":80}]}],"SUP-0005":[{"orderId":"26af9348-0229-4133-8a28-2d6a52265582","dueDate":"2026-12-02","lines":[{"lineId":"26af9348-0229-4133-8a28-2d6a52265582-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":410,"received":0,"short":410}]},{"orderId":"844d5b58-2ff5-4023-8d5c-e68d6a277a2e","dueDate":"2026-12-07","lines":[{"lineId":"844d5b58-2ff5-4023-8d5c-e68d6a277a2e-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"23582839-4f82-4124-adc2-23f191fbe3bf","dueDate":"2026-12-10","lines":[{"lineId":"23582839-4f82-4124-adc2-23f191fbe3bf-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"23582839-4f82-4124-adc2-23f191fbe3bf-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":230,"received":0,"short":230}]}],"SUP-0006":[{"orderId":"47825db3-2940-4323-a45e-26976c730b94","dueDate":"2026-12-03","lines":[{"lineId":"47825db3-2940-4323-a45e-26976c730b94-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":430,"received":0,"short":430},{"lineId":"47825db3-2940-4323-a45e-26976c730b94-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":170,"received":0,"short":170},{"lineId":"47825db3-2940-4323-a45e-26976c730b94-30","lineNumber":30,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"7623d064-ea14-45a9-8900-8b269666652c","dueDate":"2026-12-11","lines":[{"lineId":"7623d064-ea14-45a9-8900-8b269666652c-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"7623d064-ea14-45a9-8900-8b269666652c-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":490,"received":0,"short":490}]},{"orderId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2","dueDate":"2026-12-11","lines":[{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":170,"received":0,"short":170},{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-20","lineNumber":20,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":480,"received":0,"short":480},{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":230,"received":0,"short":230}]}]},"history":{"SUP-0001":{"completedOrders":233,"medianDays":5,"p90Days":8},"SUP-0002":{"completedOrders":215,"medianDays":5,"p90Days":9},"SUP-0003":{"completedOrders":201,"medianDays":5,"p90Days":8},"SUP-0004":{"completedOrders":187,"medianDays":5,"p90Days":8},"SUP-0005":{"completedOrders":196,"medianDays":6.0,"p90Days":9},"SUP-0006":{"completedOrders":203,"medianDays":5,"p90Days":8}},"weather":{"mode":"replay","readings":[{"at":"2026-12-11T17:00:00Z","rh":84},{"at":"2026-12-11T16:00:00Z","rh":87},{"at":"2026-12-11T15:00:00Z","rh":81},{"at":"2026-12-11T14:00:00Z","rh":76},{"at":"2026-12-11T13:00:00Z","rh":68},{"at":"2026-12-11T12:00:00Z","rh":61}],"status":"elevated","observedAt":"2026-12-11T17:00:00Z","openAt":80,"currentRh":84,"issueUid":"desk-humidity-replay-20261211T150000Z","issueStatus":"open"}},"2026-12-25":{"lots":{"PROD001":{"productId":"PROD001","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD002":{"productId":"PROD002","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD003":{"productId":"PROD003","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD004":{"productId":"PROD004","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD005":{"productId":"PROD005","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD006":{"productId":"PROD006","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD007":{"productId":"PROD007","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PROD008":{"productId":"PROD008","status":"no_eligible_lot","selected":null,"holdThrough":"2027-01-15","lots":{"eligible":0,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PART001":{"productId":"PART001","status":"pick","selected":{"recordUid":"179458b8-4e8d-4c9a-9d5d-e45fe68c8012","expirationTimestamp":"2028-01-14 14:42:00","availableQuantity":10,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":7,"noStock":1,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":0,"insideShipWindow":0}},"PART002":{"productId":"PART002","status":"pick","selected":{"recordUid":"bc683e3b-468c-4cfb-856b-35bcf96d5adb","expirationTimestamp":"2027-01-27 09:56:00","availableQuantity":1530,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":1,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":3}},"PART003":{"productId":"PART003","status":"pick","selected":{"recordUid":"600db225-9dc2-4254-9517-b240f2a11b5e","expirationTimestamp":"2027-01-18 09:05:00","availableQuantity":2960,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":4,"insideShipWindow":2}},"PART004":{"productId":"PART004","status":"pick","selected":{"recordUid":"2ab86b85-ed69-4148-91e5-8062711331f0","expirationTimestamp":"2027-01-24 13:49:00","availableQuantity":60,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":4,"insideShipWindow":3}},"PART005":{"productId":"PART005","status":"pick","selected":{"recordUid":"93153720-9700-462c-8bd0-d8e32ab2fa6d","expirationTimestamp":"2027-01-16 17:30:00","availableQuantity":110,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":3}},"PART006":{"productId":"PART006","status":"pick","selected":{"recordUid":"57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7","expirationTimestamp":"2027-01-28 13:03:00","availableQuantity":480,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":1,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":5}},"PART007":{"productId":"PART007","status":"pick","selected":{"recordUid":"7ff8bf30-79e8-4384-80a2-1ae512ccfe5b","expirationTimestamp":"2027-01-19 07:58:00","availableQuantity":2090,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":3}},"PART008":{"productId":"PART008","status":"pick","selected":{"recordUid":"df50ef52-95c6-4b01-bcd0-c7b986a7708b","expirationTimestamp":"2027-01-23 14:27:00","availableQuantity":130,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":3,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":4,"insideShipWindow":2}},"PART009":{"productId":"PART009","status":"pick","selected":{"recordUid":"51ca52a8-a489-4d56-87fe-01083852c8cb","expirationTimestamp":"2027-01-24 11:05:00","availableQuantity":300,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":3,"insideShipWindow":2}},"PART010":{"productId":"PART010","status":"pick","selected":{"recordUid":"b8f4f7f6-3bf0-4184-8025-ed74ba0b106d","expirationTimestamp":"2027-01-21 07:44:00","availableQuantity":380,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":3,"insideShipWindow":1}},"PART011":{"productId":"PART011","status":"pick","selected":{"recordUid":"72d267dd-ac27-45aa-816b-e8d34cc4c56d","expirationTimestamp":"2027-01-18 14:17:00","availableQuantity":160,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":1,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":4,"insideShipWindow":3}},"PART012":{"productId":"PART012","status":"pick","selected":{"recordUid":"9356536a-d62d-47bd-9bf6-b6476fd9bcac","expirationTimestamp":"2027-01-17 06:27:00","availableQuantity":1030,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":4,"insideShipWindow":2}},"PART013":{"productId":"PART013","status":"pick","selected":{"recordUid":"b7a94005-91ed-4009-9f73-09f2e2ec8f8c","expirationTimestamp":"2027-01-29 09:14:00","availableQuantity":770,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":1,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":5,"insideShipWindow":2}},"PART014":{"productId":"PART014","status":"pick","selected":{"recordUid":"05889868-3f55-44bb-983c-ad194380f269","expirationTimestamp":"2027-01-27 13:15:00","availableQuantity":950,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":5,"insideShipWindow":1}},"PART015":{"productId":"PART015","status":"pick","selected":{"recordUid":"86bbdf21-9042-4e01-8b8e-6de00e313cdb","expirationTimestamp":"2027-01-30 12:48:00","availableQuantity":810,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":1,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":1,"insideShipWindow":5}},"PART016":{"productId":"PART016","status":"pick","selected":{"recordUid":"19c886cf-d4f4-49d1-9bdd-8bd3ce62d085","expirationTimestamp":"2027-01-25 15:42:00","availableQuantity":1280,"unit":"Each","lotNumber":null},"holdThrough":"2027-01-15","lots":{"eligible":2,"noStock":0,"invalidReservation":0,"held":0,"missingExpiry":0,"expired":2,"insideShipWindow":1}}},"suppliers":[{"dueOrders":254,"scoredOrders":254,"onTimeOrders":222,"deliveredLate":14,"stillIncomplete":18,"unscored":0,"supplierId":"SUP-0001","supplierName":"North Pole Confections","onTimePercent":87.4},{"dueOrders":243,"scoredOrders":243,"onTimeOrders":131,"deliveredLate":87,"stillIncomplete":25,"unscored":0,"supplierId":"SUP-0002","supplierName":"Golden Oven Bakery","onTimePercent":53.9},{"dueOrders":230,"scoredOrders":230,"onTimeOrders":181,"deliveredLate":23,"stillIncomplete":26,"unscored":0,"supplierId":"SUP-0003","supplierName":"Cocoa Ridge Chocolatiers","onTimePercent":78.7},{"dueOrders":218,"scoredOrders":218,"onTimeOrders":175,"deliveredLate":14,"stillIncomplete":29,"unscored":0,"supplierId":"SUP-0004","supplierName":"Harvest Hollow Nut Co.","onTimePercent":80.3},{"dueOrders":221,"scoredOrders":221,"onTimeOrders":114,"deliveredLate":85,"stillIncomplete":22,"unscored":0,"supplierId":"SUP-0005","supplierName":"Prairie Crunch Snacks","onTimePercent":51.6},{"dueOrders":222,"scoredOrders":222,"onTimeOrders":198,"deliveredLate":6,"stillIncomplete":18,"unscored":0,"supplierId":"SUP-0006","supplierName":"Ribbon & Box Packaging","onTimePercent":89.2}],"orders":{"SUP-0001":[{"orderId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc","dueDate":"2026-12-05","lines":[{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-10","lineNumber":10,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":390,"received":0,"short":390},{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"68fddb00-c0e5-4780-a22f-ffbf5e3be2cc-30","lineNumber":30,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":220,"received":0,"short":220}]},{"orderId":"179fa775-a8c4-45c1-8e75-20094692d170","dueDate":"2026-12-08","lines":[{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":330,"received":0,"short":330},{"lineId":"179fa775-a8c4-45c1-8e75-20094692d170-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":390,"received":0,"short":390}]},{"orderId":"806a90f4-bec8-4346-afc6-6bc8d32e944e","dueDate":"2026-12-11","lines":[{"lineId":"806a90f4-bec8-4346-afc6-6bc8d32e944e-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":110,"received":0,"short":110}]},{"orderId":"e12842a2-7b38-4967-b9dd-b3eea74f5fbd","dueDate":"2026-12-11","lines":[{"lineId":"e12842a2-7b38-4967-b9dd-b3eea74f5fbd-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":310,"received":0,"short":310}]},{"orderId":"e1fc9cb5-abbb-40f3-8ead-29bdffb4f9db","dueDate":"2026-12-12","lines":[{"lineId":"e1fc9cb5-abbb-40f3-8ead-29bdffb4f9db-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":50,"received":0,"short":50},{"lineId":"e1fc9cb5-abbb-40f3-8ead-29bdffb4f9db-20","lineNumber":20,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":240,"received":0,"short":240},{"lineId":"e1fc9cb5-abbb-40f3-8ead-29bdffb4f9db-30","lineNumber":30,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":340,"received":0,"short":340}]},{"orderId":"83e2114b-a75e-42d9-aa86-e6d4460e2f6b","dueDate":"2026-12-14","lines":[{"lineId":"83e2114b-a75e-42d9-aa86-e6d4460e2f6b-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":80,"received":0,"short":80}]},{"orderId":"b6014fbb-1e9b-4769-9f66-08af16ed5725","dueDate":"2026-12-14","lines":[{"lineId":"b6014fbb-1e9b-4769-9f66-08af16ed5725-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":330,"received":0,"short":330},{"lineId":"b6014fbb-1e9b-4769-9f66-08af16ed5725-20","lineNumber":20,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":130,"received":0,"short":130},{"lineId":"b6014fbb-1e9b-4769-9f66-08af16ed5725-30","lineNumber":30,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":110,"received":0,"short":110}]},{"orderId":"28c8931a-3052-4f5c-b021-3c11d7fd3dfa","dueDate":"2026-12-15","lines":[{"lineId":"28c8931a-3052-4f5c-b021-3c11d7fd3dfa-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":90,"received":0,"short":90},{"lineId":"28c8931a-3052-4f5c-b021-3c11d7fd3dfa-20","lineNumber":20,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"43514eda-97a6-4de0-ab76-664fa560d554","dueDate":"2026-12-15","lines":[{"lineId":"43514eda-97a6-4de0-ab76-664fa560d554-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":140,"received":0,"short":140},{"lineId":"43514eda-97a6-4de0-ab76-664fa560d554-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":420,"received":0,"short":420},{"lineId":"43514eda-97a6-4de0-ab76-664fa560d554-30","lineNumber":30,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"7a4766aa-1ab6-45e0-9512-995bc8fc0ddb","dueDate":"2026-12-15","lines":[{"lineId":"7a4766aa-1ab6-45e0-9512-995bc8fc0ddb-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":230,"received":0,"short":230}]},{"orderId":"94d90ed0-3ed2-4a2f-9d25-97693b0c305c","dueDate":"2026-12-15","lines":[{"lineId":"94d90ed0-3ed2-4a2f-9d25-97693b0c305c-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":250,"received":0,"short":250},{"lineId":"94d90ed0-3ed2-4a2f-9d25-97693b0c305c-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":140,"received":0,"short":140}]},{"orderId":"dd0445c2-1f20-4b14-976d-a12b0e377e30","dueDate":"2026-12-15","lines":[{"lineId":"dd0445c2-1f20-4b14-976d-a12b0e377e30-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":160,"received":0,"short":160},{"lineId":"dd0445c2-1f20-4b14-976d-a12b0e377e30-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":390,"received":0,"short":390},{"lineId":"dd0445c2-1f20-4b14-976d-a12b0e377e30-30","lineNumber":30,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":290,"received":0,"short":290}]},{"orderId":"3839427a-57ab-49b7-a2d6-348df5fb303a","dueDate":"2026-12-16","lines":[{"lineId":"3839427a-57ab-49b7-a2d6-348df5fb303a-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":320,"received":0,"short":320},{"lineId":"3839427a-57ab-49b7-a2d6-348df5fb303a-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":270,"received":0,"short":270}]},{"orderId":"62f6f34e-6d4b-479a-ab2c-fdbd120a0dd6","dueDate":"2026-12-16","lines":[{"lineId":"62f6f34e-6d4b-479a-ab2c-fdbd120a0dd6-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"62f6f34e-6d4b-479a-ab2c-fdbd120a0dd6-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":320,"received":0,"short":320},{"lineId":"62f6f34e-6d4b-479a-ab2c-fdbd120a0dd6-30","lineNumber":30,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":100,"received":0,"short":100}]},{"orderId":"6811f41a-9ee1-4c26-9e59-fb0119ca093f","dueDate":"2026-12-16","lines":[{"lineId":"6811f41a-9ee1-4c26-9e59-fb0119ca093f-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"de6bb296-1ecf-411a-a5ec-dfac8901d119","dueDate":"2026-12-17","lines":[{"lineId":"de6bb296-1ecf-411a-a5ec-dfac8901d119-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"de6bb296-1ecf-411a-a5ec-dfac8901d119-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":270,"received":0,"short":270},{"lineId":"de6bb296-1ecf-411a-a5ec-dfac8901d119-30","lineNumber":30,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":260,"received":0,"short":260}]},{"orderId":"ba83bd0a-8b40-4b3c-87be-22efb331e2e0","dueDate":"2026-12-18","lines":[{"lineId":"ba83bd0a-8b40-4b3c-87be-22efb331e2e0-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":320,"received":0,"short":320},{"lineId":"ba83bd0a-8b40-4b3c-87be-22efb331e2e0-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":140,"received":0,"short":140}]},{"orderId":"71e9105b-3612-4c59-965d-ae1f0fd094b8","dueDate":"2026-12-22","lines":[{"lineId":"71e9105b-3612-4c59-965d-ae1f0fd094b8-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"71e9105b-3612-4c59-965d-ae1f0fd094b8-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":350,"received":0,"short":350}]}],"SUP-0002":[{"orderId":"999cefd0-3134-4166-8867-c8cb2d52f99f","dueDate":"2026-12-06","lines":[{"lineId":"999cefd0-3134-4166-8867-c8cb2d52f99f-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"01d01324-248a-431e-8675-f81c3da17c75","dueDate":"2026-12-07","lines":[{"lineId":"01d01324-248a-431e-8675-f81c3da17c75-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":120,"received":0,"short":120}]},{"orderId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95","dueDate":"2026-12-08","lines":[{"lineId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"d05abebe-11bd-4bb6-82af-dadfebcb5f95-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":190,"received":0,"short":190}]},{"orderId":"f78e134d-0138-407e-8913-b28b1228d1f3","dueDate":"2026-12-08","lines":[{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"f78e134d-0138-407e-8913-b28b1228d1f3-30","lineNumber":30,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":280,"received":0,"short":280}]},{"orderId":"ebae7263-4cf0-41a3-a43e-8e3f76e1e2bb","dueDate":"2026-12-10","lines":[{"lineId":"ebae7263-4cf0-41a3-a43e-8e3f76e1e2bb-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"1eac0a82-8d3c-4edd-8b16-587b499c7a0b","dueDate":"2026-12-11","lines":[{"lineId":"1eac0a82-8d3c-4edd-8b16-587b499c7a0b-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":210,"received":0,"short":210}]},{"orderId":"6cf1a069-9339-4400-9673-99529d69627d","dueDate":"2026-12-12","lines":[{"lineId":"6cf1a069-9339-4400-9673-99529d69627d-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":120,"received":0,"short":120},{"lineId":"6cf1a069-9339-4400-9673-99529d69627d-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":370,"received":0,"short":370}]},{"orderId":"aa3eccb5-ed6b-45c2-a69b-df09a09e9268","dueDate":"2026-12-12","lines":[{"lineId":"aa3eccb5-ed6b-45c2-a69b-df09a09e9268-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":430,"received":0,"short":430},{"lineId":"aa3eccb5-ed6b-45c2-a69b-df09a09e9268-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":190,"received":0,"short":190},{"lineId":"aa3eccb5-ed6b-45c2-a69b-df09a09e9268-30","lineNumber":30,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":220,"received":0,"short":220}]},{"orderId":"c18bd42a-6aab-4b43-bfdd-ae581f95679c","dueDate":"2026-12-12","lines":[{"lineId":"c18bd42a-6aab-4b43-bfdd-ae581f95679c-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":130,"received":0,"short":130},{"lineId":"c18bd42a-6aab-4b43-bfdd-ae581f95679c-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":100,"received":0,"short":100}]},{"orderId":"76dc6879-dae6-450b-8a19-aafc82fedac3","dueDate":"2026-12-13","lines":[{"lineId":"76dc6879-dae6-450b-8a19-aafc82fedac3-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":360,"received":0,"short":360}]},{"orderId":"1ef6b70f-12f3-48a6-8391-daaf690ac260","dueDate":"2026-12-14","lines":[{"lineId":"1ef6b70f-12f3-48a6-8391-daaf690ac260-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":240,"received":0,"short":240},{"lineId":"1ef6b70f-12f3-48a6-8391-daaf690ac260-20","lineNumber":20,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":200,"received":0,"short":200}]},{"orderId":"398d0ac7-a33a-4f58-be7d-ac4898f7b837","dueDate":"2026-12-14","lines":[{"lineId":"398d0ac7-a33a-4f58-be7d-ac4898f7b837-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"75ec0d2d-690f-4f17-a5a9-0049c7bacb58","dueDate":"2026-12-14","lines":[{"lineId":"75ec0d2d-690f-4f17-a5a9-0049c7bacb58-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":130,"received":0,"short":130},{"lineId":"75ec0d2d-690f-4f17-a5a9-0049c7bacb58-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"75ec0d2d-690f-4f17-a5a9-0049c7bacb58-30","lineNumber":30,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":290,"received":0,"short":290}]},{"orderId":"56e20a48-2a98-4b4f-a395-4579bd0af88a","dueDate":"2026-12-15","lines":[{"lineId":"56e20a48-2a98-4b4f-a395-4579bd0af88a-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":320,"received":0,"short":320},{"lineId":"56e20a48-2a98-4b4f-a395-4579bd0af88a-20","lineNumber":20,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"56e20a48-2a98-4b4f-a395-4579bd0af88a-30","lineNumber":30,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":90,"received":0,"short":90}]},{"orderId":"5ea8ffee-8bad-4e49-be2b-044cbc80ace4","dueDate":"2026-12-15","lines":[{"lineId":"5ea8ffee-8bad-4e49-be2b-044cbc80ace4-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":410,"received":0,"short":410},{"lineId":"5ea8ffee-8bad-4e49-be2b-044cbc80ace4-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":70,"received":0,"short":70}]},{"orderId":"9bd71361-7680-4f73-a880-5e35a44ef188","dueDate":"2026-12-15","lines":[{"lineId":"9bd71361-7680-4f73-a880-5e35a44ef188-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":480,"received":0,"short":480},{"lineId":"9bd71361-7680-4f73-a880-5e35a44ef188-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":160,"received":0,"short":160}]},{"orderId":"f5973122-3d2b-4e61-8398-b4fcae335478","dueDate":"2026-12-15","lines":[{"lineId":"f5973122-3d2b-4e61-8398-b4fcae335478-10","lineNumber":10,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":230,"received":0,"short":230},{"lineId":"f5973122-3d2b-4e61-8398-b4fcae335478-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":350,"received":0,"short":350},{"lineId":"f5973122-3d2b-4e61-8398-b4fcae335478-30","lineNumber":30,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"1b1c3dac-cc26-4170-8861-d4d38ba8ee3b","dueDate":"2026-12-17","lines":[{"lineId":"1b1c3dac-cc26-4170-8861-d4d38ba8ee3b-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":430,"received":0,"short":430},{"lineId":"1b1c3dac-cc26-4170-8861-d4d38ba8ee3b-20","lineNumber":20,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":210,"received":0,"short":210}]},{"orderId":"549b1239-0df3-41d5-8243-aee22f081852","dueDate":"2026-12-17","lines":[{"lineId":"549b1239-0df3-41d5-8243-aee22f081852-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":300,"received":0,"short":300},{"lineId":"549b1239-0df3-41d5-8243-aee22f081852-20","lineNumber":20,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":130,"received":0,"short":130}]},{"orderId":"7792f44d-49b9-4c56-941f-1df5e60705f6","dueDate":"2026-12-17","lines":[{"lineId":"7792f44d-49b9-4c56-941f-1df5e60705f6-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":70,"received":0,"short":70},{"lineId":"7792f44d-49b9-4c56-941f-1df5e60705f6-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"7792f44d-49b9-4c56-941f-1df5e60705f6-30","lineNumber":30,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":250,"received":0,"short":250}]},{"orderId":"d55a3d4e-3f37-4774-b619-e15a26de4b5c","dueDate":"2026-12-17","lines":[{"lineId":"d55a3d4e-3f37-4774-b619-e15a26de4b5c-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":120,"received":0,"short":120},{"lineId":"d55a3d4e-3f37-4774-b619-e15a26de4b5c-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":470,"received":0,"short":470}]},{"orderId":"0cf8a2f1-7291-4ec0-ac01-b346021476fc","dueDate":"2026-12-18","lines":[{"lineId":"0cf8a2f1-7291-4ec0-ac01-b346021476fc-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":420,"received":0,"short":420}]},{"orderId":"4630a44a-241d-4217-b69d-3ea26ea4e51a","dueDate":"2026-12-18","lines":[{"lineId":"4630a44a-241d-4217-b69d-3ea26ea4e51a-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"4630a44a-241d-4217-b69d-3ea26ea4e51a-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":490,"received":0,"short":490}]},{"orderId":"c38ce569-405a-4c55-bc00-9ba8355a3c98","dueDate":"2026-12-18","lines":[{"lineId":"c38ce569-405a-4c55-bc00-9ba8355a3c98-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"c2564495-4a35-413d-b47d-7ea27244a189","dueDate":"2026-12-20","lines":[{"lineId":"c2564495-4a35-413d-b47d-7ea27244a189-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":450,"received":0,"short":450}]}],"SUP-0003":[{"orderId":"34369205-9e30-48f9-b09c-16cee8b82bdf","dueDate":"2026-12-02","lines":[{"lineId":"34369205-9e30-48f9-b09c-16cee8b82bdf-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":280,"received":0,"short":280}]},{"orderId":"91e950b1-a5b6-4661-bc9a-8d4278eae751","dueDate":"2026-12-04","lines":[{"lineId":"91e950b1-a5b6-4661-bc9a-8d4278eae751-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"91e950b1-a5b6-4661-bc9a-8d4278eae751-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":120,"received":0,"short":120}]},{"orderId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e","dueDate":"2026-12-08","lines":[{"lineId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"28a975c8-c273-4a03-ad4e-7966b1e0c52e-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"5ee65ed4-9385-420b-9ee1-0738dd4058e4","dueDate":"2026-12-08","lines":[{"lineId":"5ee65ed4-9385-420b-9ee1-0738dd4058e4-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"e249b73b-934b-45ba-aa11-22aadee9ef3b","dueDate":"2026-12-08","lines":[{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":300,"received":0,"short":300},{"lineId":"e249b73b-934b-45ba-aa11-22aadee9ef3b-30","lineNumber":30,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054","dueDate":"2026-12-09","lines":[{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":420,"received":0,"short":420},{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":190,"received":0,"short":190},{"lineId":"0ba8e611-4ec7-4e35-a8b9-4e1d31057054-30","lineNumber":30,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"2f68421d-1b40-48d9-ad24-8b4606521a6e","dueDate":"2026-12-10","lines":[{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":60,"received":0,"short":60},{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"2f68421d-1b40-48d9-ad24-8b4606521a6e-30","lineNumber":30,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":440,"received":0,"short":440}]},{"orderId":"41c236b0-1564-4940-8c54-e8751d2aeaf8","dueDate":"2026-12-11","lines":[{"lineId":"41c236b0-1564-4940-8c54-e8751d2aeaf8-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":240,"received":0,"short":240}]},{"orderId":"825abb85-f501-436f-bf74-affeaf2b6f92","dueDate":"2026-12-12","lines":[{"lineId":"825abb85-f501-436f-bf74-affeaf2b6f92-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":350,"received":0,"short":350},{"lineId":"825abb85-f501-436f-bf74-affeaf2b6f92-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"825abb85-f501-436f-bf74-affeaf2b6f92-30","lineNumber":30,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"9c24cb4b-33a2-4a28-9e0a-f1fc2f834150","dueDate":"2026-12-12","lines":[{"lineId":"9c24cb4b-33a2-4a28-9e0a-f1fc2f834150-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"e5342aeb-39e3-4afc-90bd-76153549de09","dueDate":"2026-12-14","lines":[{"lineId":"e5342aeb-39e3-4afc-90bd-76153549de09-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":300,"received":0,"short":300},{"lineId":"e5342aeb-39e3-4afc-90bd-76153549de09-20","lineNumber":20,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":240,"received":0,"short":240},{"lineId":"e5342aeb-39e3-4afc-90bd-76153549de09-30","lineNumber":30,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":220,"received":0,"short":220}]},{"orderId":"260397fe-a378-4f96-93e7-6ab9fb962bad","dueDate":"2026-12-15","lines":[{"lineId":"260397fe-a378-4f96-93e7-6ab9fb962bad-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":160,"received":0,"short":160}]},{"orderId":"c37c4b79-8559-41e6-93c9-7defd796c988","dueDate":"2026-12-15","lines":[{"lineId":"c37c4b79-8559-41e6-93c9-7defd796c988-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":250,"received":0,"short":250},{"lineId":"c37c4b79-8559-41e6-93c9-7defd796c988-20","lineNumber":20,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":200,"received":0,"short":200}]},{"orderId":"4e5e31f2-2ab4-4daa-acad-6ddbb2ae3363","dueDate":"2026-12-16","lines":[{"lineId":"4e5e31f2-2ab4-4daa-acad-6ddbb2ae3363-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":340,"received":0,"short":340}]},{"orderId":"51b79b48-3051-4dc6-8da6-e6d35078446b","dueDate":"2026-12-16","lines":[{"lineId":"51b79b48-3051-4dc6-8da6-e6d35078446b-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":280,"received":0,"short":280},{"lineId":"51b79b48-3051-4dc6-8da6-e6d35078446b-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":200,"received":0,"short":200}]},{"orderId":"566f9f13-27b0-4551-81f0-621caf7a6a90","dueDate":"2026-12-16","lines":[{"lineId":"566f9f13-27b0-4551-81f0-621caf7a6a90-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":140,"received":0,"short":140}]},{"orderId":"8c40efcd-acda-4fcc-82e4-e763a21c4145","dueDate":"2026-12-16","lines":[{"lineId":"8c40efcd-acda-4fcc-82e4-e763a21c4145-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":440,"received":0,"short":440}]},{"orderId":"9907fd7c-ad91-451e-8b80-370d3a29d8cc","dueDate":"2026-12-16","lines":[{"lineId":"9907fd7c-ad91-451e-8b80-370d3a29d8cc-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"9907fd7c-ad91-451e-8b80-370d3a29d8cc-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":160,"received":0,"short":160}]},{"orderId":"25fe949d-9a44-444f-bef1-42c2c0b03ae0","dueDate":"2026-12-17","lines":[{"lineId":"25fe949d-9a44-444f-bef1-42c2c0b03ae0-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":290,"received":0,"short":290}]},{"orderId":"293867a3-da57-401f-acc8-1f75d8032abe","dueDate":"2026-12-17","lines":[{"lineId":"293867a3-da57-401f-acc8-1f75d8032abe-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":430,"received":0,"short":430}]},{"orderId":"2fd57726-b41b-4ace-b6eb-ebd5239da3c4","dueDate":"2026-12-18","lines":[{"lineId":"2fd57726-b41b-4ace-b6eb-ebd5239da3c4-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":420,"received":0,"short":420},{"lineId":"2fd57726-b41b-4ace-b6eb-ebd5239da3c4-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":370,"received":0,"short":370}]},{"orderId":"a9058b61-68b6-4b23-a58d-e5d6405b8e2d","dueDate":"2026-12-18","lines":[{"lineId":"a9058b61-68b6-4b23-a58d-e5d6405b8e2d-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":460,"received":0,"short":460}]},{"orderId":"66626c0f-4cc3-4d36-ab54-1431ec46b3b1","dueDate":"2026-12-20","lines":[{"lineId":"66626c0f-4cc3-4d36-ab54-1431ec46b3b1-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":460,"received":0,"short":460}]},{"orderId":"db933970-59f2-4c65-985c-817039795b09","dueDate":"2026-12-20","lines":[{"lineId":"db933970-59f2-4c65-985c-817039795b09-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":480,"received":0,"short":480},{"lineId":"db933970-59f2-4c65-985c-817039795b09-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":90,"received":0,"short":90},{"lineId":"db933970-59f2-4c65-985c-817039795b09-30","lineNumber":30,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":180,"received":0,"short":180}]},{"orderId":"b2d06df5-0a84-4209-bb67-7d1f75004e5f","dueDate":"2026-12-24","lines":[{"lineId":"b2d06df5-0a84-4209-bb67-7d1f75004e5f-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"28b06da8-7829-4f66-a962-4f1dfda74f5c","dueDate":"2026-12-25","lines":[{"lineId":"28b06da8-7829-4f66-a962-4f1dfda74f5c-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":200,"received":0,"short":200}]}],"SUP-0004":[{"orderId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5","dueDate":"2026-12-05","lines":[{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":460,"received":0,"short":460},{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"b2bded6f-b15b-45f9-b09e-d6fea95e9aa5-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":190,"received":0,"short":190}]},{"orderId":"1e204901-46dc-4c58-b77e-dc3c67f97b22","dueDate":"2026-12-06","lines":[{"lineId":"1e204901-46dc-4c58-b77e-dc3c67f97b22-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":150,"received":0,"short":150},{"lineId":"1e204901-46dc-4c58-b77e-dc3c67f97b22-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":180,"received":0,"short":180}]},{"orderId":"558b9f32-4e6e-4752-a08f-b58757439b20","dueDate":"2026-12-07","lines":[{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":220,"received":0,"short":220},{"lineId":"558b9f32-4e6e-4752-a08f-b58757439b20-30","lineNumber":30,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"4fae028c-93f3-4528-b233-99d91d4b3bc2","dueDate":"2026-12-10","lines":[{"lineId":"4fae028c-93f3-4528-b233-99d91d4b3bc2-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":160,"received":0,"short":160}]},{"orderId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e","dueDate":"2026-12-10","lines":[{"lineId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":470,"received":0,"short":470},{"lineId":"d3e1de17-53e9-4a21-a0f9-1779aee3266e-20","lineNumber":20,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"01ac1c54-93bf-4164-8cdc-500647159ff0","dueDate":"2026-12-11","lines":[{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-10","lineNumber":10,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":310,"received":0,"short":310},{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"01ac1c54-93bf-4164-8cdc-500647159ff0-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":260,"received":0,"short":260}]},{"orderId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53","dueDate":"2026-12-11","lines":[{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":110,"received":0,"short":110},{"lineId":"5dae007c-8e7c-42a4-a434-a9e2e35f8e53-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":360,"received":0,"short":360}]},{"orderId":"88f3e10f-4b96-424f-83e3-8af5208c483e","dueDate":"2026-12-11","lines":[{"lineId":"88f3e10f-4b96-424f-83e3-8af5208c483e-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":80,"received":0,"short":80}]},{"orderId":"0f29f57b-57cb-4dd2-ac76-f98b07b71780","dueDate":"2026-12-13","lines":[{"lineId":"0f29f57b-57cb-4dd2-ac76-f98b07b71780-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":480,"received":0,"short":480},{"lineId":"0f29f57b-57cb-4dd2-ac76-f98b07b71780-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":90,"received":0,"short":90},{"lineId":"0f29f57b-57cb-4dd2-ac76-f98b07b71780-30","lineNumber":30,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"1b9548eb-7e8e-49b2-935c-a25281f5b7ce","dueDate":"2026-12-14","lines":[{"lineId":"1b9548eb-7e8e-49b2-935c-a25281f5b7ce-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":500,"received":0,"short":500},{"lineId":"1b9548eb-7e8e-49b2-935c-a25281f5b7ce-20","lineNumber":20,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":440,"received":0,"short":440},{"lineId":"1b9548eb-7e8e-49b2-935c-a25281f5b7ce-30","lineNumber":30,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":130,"received":0,"short":130}]},{"orderId":"907b2d98-9e2a-4ea1-aa8d-a3029381f0a6","dueDate":"2026-12-14","lines":[{"lineId":"907b2d98-9e2a-4ea1-aa8d-a3029381f0a6-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"907b2d98-9e2a-4ea1-aa8d-a3029381f0a6-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":70,"received":0,"short":70},{"lineId":"907b2d98-9e2a-4ea1-aa8d-a3029381f0a6-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":320,"received":0,"short":320}]},{"orderId":"c14fb3be-4545-4a4e-bf25-874b26c366c5","dueDate":"2026-12-14","lines":[{"lineId":"c14fb3be-4545-4a4e-bf25-874b26c366c5-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":270,"received":0,"short":270},{"lineId":"c14fb3be-4545-4a4e-bf25-874b26c366c5-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":280,"received":0,"short":280},{"lineId":"c14fb3be-4545-4a4e-bf25-874b26c366c5-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":250,"received":0,"short":250}]},{"orderId":"91fb6d49-e25e-4a50-bcff-a1f604246656","dueDate":"2026-12-15","lines":[{"lineId":"91fb6d49-e25e-4a50-bcff-a1f604246656-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":390,"received":0,"short":390},{"lineId":"91fb6d49-e25e-4a50-bcff-a1f604246656-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":470,"received":0,"short":470}]},{"orderId":"b74bd3f9-0e95-4af4-aac5-9f903ddc5c53","dueDate":"2026-12-15","lines":[{"lineId":"b74bd3f9-0e95-4af4-aac5-9f903ddc5c53-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":230,"received":0,"short":230}]},{"orderId":"8e91662e-2cfa-44f7-8540-81b0f321f3bd","dueDate":"2026-12-16","lines":[{"lineId":"8e91662e-2cfa-44f7-8540-81b0f321f3bd-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":250,"received":0,"short":250}]},{"orderId":"93137cc4-e10f-4531-9804-694dee34692d","dueDate":"2026-12-16","lines":[{"lineId":"93137cc4-e10f-4531-9804-694dee34692d-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":210,"received":0,"short":210},{"lineId":"93137cc4-e10f-4531-9804-694dee34692d-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"00d6f170-6db0-4b43-a50e-ccde38843d12","dueDate":"2026-12-17","lines":[{"lineId":"00d6f170-6db0-4b43-a50e-ccde38843d12-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"00d6f170-6db0-4b43-a50e-ccde38843d12-20","lineNumber":20,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":340,"received":0,"short":340}]},{"orderId":"047ebad7-2195-47e5-9805-ee7a0e5a0015","dueDate":"2026-12-17","lines":[{"lineId":"047ebad7-2195-47e5-9805-ee7a0e5a0015-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":80,"received":0,"short":80}]},{"orderId":"339293e5-3078-485a-91b4-13438c7d611d","dueDate":"2026-12-17","lines":[{"lineId":"339293e5-3078-485a-91b4-13438c7d611d-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":220,"received":0,"short":220},{"lineId":"339293e5-3078-485a-91b4-13438c7d611d-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":350,"received":0,"short":350}]},{"orderId":"4b0598ad-a8cf-4c5b-97fe-506cc1820a60","dueDate":"2026-12-17","lines":[{"lineId":"4b0598ad-a8cf-4c5b-97fe-506cc1820a60-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":280,"received":0,"short":280},{"lineId":"4b0598ad-a8cf-4c5b-97fe-506cc1820a60-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":310,"received":0,"short":310},{"lineId":"4b0598ad-a8cf-4c5b-97fe-506cc1820a60-30","lineNumber":30,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":400,"received":0,"short":400}]},{"orderId":"a5a7b280-ce94-477a-a007-4169362f136c","dueDate":"2026-12-17","lines":[{"lineId":"a5a7b280-ce94-477a-a007-4169362f136c-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":400,"received":0,"short":400},{"lineId":"a5a7b280-ce94-477a-a007-4169362f136c-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":460,"received":0,"short":460},{"lineId":"a5a7b280-ce94-477a-a007-4169362f136c-30","lineNumber":30,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"a80b52ff-5a95-4353-8a1e-cc53e88ef142","dueDate":"2026-12-18","lines":[{"lineId":"a80b52ff-5a95-4353-8a1e-cc53e88ef142-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":380,"received":0,"short":380}]},{"orderId":"b8e9f3fb-dfb4-47e6-99a3-3b6a4b099022","dueDate":"2026-12-18","lines":[{"lineId":"b8e9f3fb-dfb4-47e6-99a3-3b6a4b099022-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":490,"received":0,"short":490},{"lineId":"b8e9f3fb-dfb4-47e6-99a3-3b6a4b099022-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":410,"received":0,"short":410}]},{"orderId":"bec3c4d4-65c1-4e6e-997a-12c21e8fdf6b","dueDate":"2026-12-18","lines":[{"lineId":"bec3c4d4-65c1-4e6e-997a-12c21e8fdf6b-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"bec3c4d4-65c1-4e6e-997a-12c21e8fdf6b-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":190,"received":0,"short":190},{"lineId":"bec3c4d4-65c1-4e6e-997a-12c21e8fdf6b-30","lineNumber":30,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":210,"received":0,"short":210}]},{"orderId":"3c2cf202-8707-45f3-b426-cc3bdf30991c","dueDate":"2026-12-19","lines":[{"lineId":"3c2cf202-8707-45f3-b426-cc3bdf30991c-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":200,"received":0,"short":200},{"lineId":"3c2cf202-8707-45f3-b426-cc3bdf30991c-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"67076a01-72dd-42db-bee9-9b8d855dc4ec","dueDate":"2026-12-23","lines":[{"lineId":"67076a01-72dd-42db-bee9-9b8d855dc4ec-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":340,"received":0,"short":340},{"lineId":"67076a01-72dd-42db-bee9-9b8d855dc4ec-20","lineNumber":20,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"c63606d1-9713-4022-bc09-1be88a82bc2f","dueDate":"2026-12-23","lines":[{"lineId":"c63606d1-9713-4022-bc09-1be88a82bc2f-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":290,"received":0,"short":290},{"lineId":"c63606d1-9713-4022-bc09-1be88a82bc2f-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":500,"received":0,"short":500},{"lineId":"c63606d1-9713-4022-bc09-1be88a82bc2f-30","lineNumber":30,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"e3e4a75e-04a1-4ed7-81c5-7e182048e5b9","dueDate":"2026-12-23","lines":[{"lineId":"e3e4a75e-04a1-4ed7-81c5-7e182048e5b9-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":190,"received":0,"short":190},{"lineId":"e3e4a75e-04a1-4ed7-81c5-7e182048e5b9-20","lineNumber":20,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":330,"received":0,"short":330},{"lineId":"e3e4a75e-04a1-4ed7-81c5-7e182048e5b9-30","lineNumber":30,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":310,"received":0,"short":310}]},{"orderId":"0b222d1e-de38-4623-bc8b-a1364e0c5e44","dueDate":"2026-12-25","lines":[{"lineId":"0b222d1e-de38-4623-bc8b-a1364e0c5e44-10","lineNumber":10,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":150,"received":0,"short":150},{"lineId":"0b222d1e-de38-4623-bc8b-a1364e0c5e44-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":490,"received":0,"short":490}]}],"SUP-0005":[{"orderId":"26af9348-0229-4133-8a28-2d6a52265582","dueDate":"2026-12-02","lines":[{"lineId":"26af9348-0229-4133-8a28-2d6a52265582-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":410,"received":0,"short":410}]},{"orderId":"844d5b58-2ff5-4023-8d5c-e68d6a277a2e","dueDate":"2026-12-07","lines":[{"lineId":"844d5b58-2ff5-4023-8d5c-e68d6a277a2e-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"23582839-4f82-4124-adc2-23f191fbe3bf","dueDate":"2026-12-10","lines":[{"lineId":"23582839-4f82-4124-adc2-23f191fbe3bf-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"23582839-4f82-4124-adc2-23f191fbe3bf-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":230,"received":0,"short":230}]},{"orderId":"714e5d52-0ad5-4ca6-be9f-6d1ce72cbfa2","dueDate":"2026-12-12","lines":[{"lineId":"714e5d52-0ad5-4ca6-be9f-6d1ce72cbfa2-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"714e5d52-0ad5-4ca6-be9f-6d1ce72cbfa2-20","lineNumber":20,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":50,"received":0,"short":50},{"lineId":"714e5d52-0ad5-4ca6-be9f-6d1ce72cbfa2-30","lineNumber":30,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":210,"received":0,"short":210}]},{"orderId":"b1a312eb-aa1e-4c16-98d8-3a15f5640d3c","dueDate":"2026-12-12","lines":[{"lineId":"b1a312eb-aa1e-4c16-98d8-3a15f5640d3c-10","lineNumber":10,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":400,"received":0,"short":400},{"lineId":"b1a312eb-aa1e-4c16-98d8-3a15f5640d3c-20","lineNumber":20,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"b1a312eb-aa1e-4c16-98d8-3a15f5640d3c-30","lineNumber":30,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":330,"received":0,"short":330}]},{"orderId":"140ed512-2316-4579-a205-9a8d6128028c","dueDate":"2026-12-14","lines":[{"lineId":"140ed512-2316-4579-a205-9a8d6128028c-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"140ed512-2316-4579-a205-9a8d6128028c-20","lineNumber":20,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":380,"received":0,"short":380}]},{"orderId":"3066519a-8707-42e5-8331-267e0539b26b","dueDate":"2026-12-14","lines":[{"lineId":"3066519a-8707-42e5-8331-267e0539b26b-10","lineNumber":10,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":60,"received":0,"short":60}]},{"orderId":"5c4f2007-68ee-4228-868e-64237da63908","dueDate":"2026-12-14","lines":[{"lineId":"5c4f2007-68ee-4228-868e-64237da63908-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":320,"received":0,"short":320}]},{"orderId":"9c2e279b-358d-4d10-88ce-0f309e8a6ee4","dueDate":"2026-12-14","lines":[{"lineId":"9c2e279b-358d-4d10-88ce-0f309e8a6ee4-10","lineNumber":10,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":180,"received":0,"short":180}]},{"orderId":"cad3866f-65ff-4808-a9ca-d0660cf7c236","dueDate":"2026-12-14","lines":[{"lineId":"cad3866f-65ff-4808-a9ca-d0660cf7c236-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":210,"received":0,"short":210}]},{"orderId":"d7638d3a-10e1-47b4-9acb-b25542adfafb","dueDate":"2026-12-14","lines":[{"lineId":"d7638d3a-10e1-47b4-9acb-b25542adfafb-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":250,"received":0,"short":250},{"lineId":"d7638d3a-10e1-47b4-9acb-b25542adfafb-20","lineNumber":20,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":320,"received":0,"short":320}]},{"orderId":"02f10989-fe6a-4834-9bd4-5f27ebf747d4","dueDate":"2026-12-15","lines":[{"lineId":"02f10989-fe6a-4834-9bd4-5f27ebf747d4-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":300,"received":0,"short":300}]},{"orderId":"78f60a44-6b9c-49a9-84c2-1d4037ee258c","dueDate":"2026-12-15","lines":[{"lineId":"78f60a44-6b9c-49a9-84c2-1d4037ee258c-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":490,"received":0,"short":490},{"lineId":"78f60a44-6b9c-49a9-84c2-1d4037ee258c-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":90,"received":0,"short":90},{"lineId":"78f60a44-6b9c-49a9-84c2-1d4037ee258c-30","lineNumber":30,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":270,"received":0,"short":270}]},{"orderId":"d7dd4b14-05f9-4f6e-9602-ad18a64f5707","dueDate":"2026-12-15","lines":[{"lineId":"d7dd4b14-05f9-4f6e-9602-ad18a64f5707-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":340,"received":0,"short":340}]},{"orderId":"e455b06d-995d-44bf-84d5-cdd5c4cec9d0","dueDate":"2026-12-15","lines":[{"lineId":"e455b06d-995d-44bf-84d5-cdd5c4cec9d0-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":490,"received":0,"short":490},{"lineId":"e455b06d-995d-44bf-84d5-cdd5c4cec9d0-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":290,"received":0,"short":290},{"lineId":"e455b06d-995d-44bf-84d5-cdd5c4cec9d0-30","lineNumber":30,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":60,"received":0,"short":60}]},{"orderId":"19106a71-3bea-47ea-8120-66b9d5bcf7ac","dueDate":"2026-12-16","lines":[{"lineId":"19106a71-3bea-47ea-8120-66b9d5bcf7ac-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":80,"received":0,"short":80},{"lineId":"19106a71-3bea-47ea-8120-66b9d5bcf7ac-20","lineNumber":20,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":400,"received":0,"short":400},{"lineId":"19106a71-3bea-47ea-8120-66b9d5bcf7ac-30","lineNumber":30,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":320,"received":0,"short":320}]},{"orderId":"338e6dbc-8922-4689-b3e8-c7286e09f6e1","dueDate":"2026-12-16","lines":[{"lineId":"338e6dbc-8922-4689-b3e8-c7286e09f6e1-10","lineNumber":10,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":50,"received":0,"short":50}]},{"orderId":"6a9eef08-f635-4524-be6d-f3f9f6c23c9d","dueDate":"2026-12-16","lines":[{"lineId":"6a9eef08-f635-4524-be6d-f3f9f6c23c9d-10","lineNumber":10,"productId":"PART008","productName":"Dark Chocolate Santas","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"6a9eef08-f635-4524-be6d-f3f9f6c23c9d-20","lineNumber":20,"productId":"PART004","productName":"Gingerbread Cookies (10 ct)","unit":"Each","ordered":50,"received":0,"short":50},{"lineId":"6a9eef08-f635-4524-be6d-f3f9f6c23c9d-30","lineNumber":30,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":350,"received":0,"short":350}]},{"orderId":"a626a366-8640-4c7c-8c23-f152f67a12dd","dueDate":"2026-12-16","lines":[{"lineId":"a626a366-8640-4c7c-8c23-f152f67a12dd-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":420,"received":0,"short":420},{"lineId":"a626a366-8640-4c7c-8c23-f152f67a12dd-20","lineNumber":20,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":300,"received":0,"short":300},{"lineId":"a626a366-8640-4c7c-8c23-f152f67a12dd-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":340,"received":0,"short":340}]},{"orderId":"73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e","dueDate":"2026-12-18","lines":[{"lineId":"73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e-10","lineNumber":10,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":380,"received":0,"short":380},{"lineId":"73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":230,"received":0,"short":230},{"lineId":"73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e-30","lineNumber":30,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"cc540d87-f899-4b9c-9304-8ea8e7b3ece2","dueDate":"2026-12-19","lines":[{"lineId":"cc540d87-f899-4b9c-9304-8ea8e7b3ece2-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":440,"received":0,"short":440}]},{"orderId":"6cdb2f43-cf3a-482d-afb5-5ef3c77ad2ee","dueDate":"2026-12-20","lines":[{"lineId":"6cdb2f43-cf3a-482d-afb5-5ef3c77ad2ee-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":310,"received":0,"short":310},{"lineId":"6cdb2f43-cf3a-482d-afb5-5ef3c77ad2ee-20","lineNumber":20,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"6cdb2f43-cf3a-482d-afb5-5ef3c77ad2ee-30","lineNumber":30,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":100,"received":0,"short":100}]}],"SUP-0006":[{"orderId":"47825db3-2940-4323-a45e-26976c730b94","dueDate":"2026-12-03","lines":[{"lineId":"47825db3-2940-4323-a45e-26976c730b94-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":430,"received":0,"short":430},{"lineId":"47825db3-2940-4323-a45e-26976c730b94-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":170,"received":0,"short":170},{"lineId":"47825db3-2940-4323-a45e-26976c730b94-30","lineNumber":30,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"7623d064-ea14-45a9-8900-8b269666652c","dueDate":"2026-12-11","lines":[{"lineId":"7623d064-ea14-45a9-8900-8b269666652c-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"7623d064-ea14-45a9-8900-8b269666652c-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":490,"received":0,"short":490}]},{"orderId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2","dueDate":"2026-12-11","lines":[{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":170,"received":0,"short":170},{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-20","lineNumber":20,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":480,"received":0,"short":480},{"lineId":"a559d4f8-2f4f-439d-9be4-77ee728a11b2-30","lineNumber":30,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":230,"received":0,"short":230}]},{"orderId":"5bd30eb4-c030-42eb-abab-81211525c531","dueDate":"2026-12-12","lines":[{"lineId":"5bd30eb4-c030-42eb-abab-81211525c531-10","lineNumber":10,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":200,"received":0,"short":200},{"lineId":"5bd30eb4-c030-42eb-abab-81211525c531-20","lineNumber":20,"productId":"PART012","productName":"Mixed Holiday Nuts (16 oz)","unit":"Each","ordered":200,"received":0,"short":200}]},{"orderId":"a36c54a0-c2d9-46e8-a04c-f40aa2cddf27","dueDate":"2026-12-12","lines":[{"lineId":"a36c54a0-c2d9-46e8-a04c-f40aa2cddf27-10","lineNumber":10,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":240,"received":0,"short":240},{"lineId":"a36c54a0-c2d9-46e8-a04c-f40aa2cddf27-20","lineNumber":20,"productId":"PART007","productName":"Milk Chocolate Truffles (12 ct)","unit":"Each","ordered":390,"received":0,"short":390}]},{"orderId":"6a2039e9-ffd1-402c-bcf8-f8c04b7d9556","dueDate":"2026-12-14","lines":[{"lineId":"6a2039e9-ffd1-402c-bcf8-f8c04b7d9556-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":380,"received":0,"short":380}]},{"orderId":"0a9f72b0-ac6e-4d69-b20a-fe353abcbeea","dueDate":"2026-12-15","lines":[{"lineId":"0a9f72b0-ac6e-4d69-b20a-fe353abcbeea-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":500,"received":0,"short":500}]},{"orderId":"7ac32b3e-ef81-43b7-ae7f-8687deaf34f3","dueDate":"2026-12-15","lines":[{"lineId":"7ac32b3e-ef81-43b7-ae7f-8687deaf34f3-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":490,"received":0,"short":490}]},{"orderId":"be9c7759-abb4-4b1c-bc04-826cd6c13b23","dueDate":"2026-12-16","lines":[{"lineId":"be9c7759-abb4-4b1c-bc04-826cd6c13b23-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":370,"received":0,"short":370}]},{"orderId":"f8de60f0-c482-4404-bf23-f3980c5580f4","dueDate":"2026-12-16","lines":[{"lineId":"f8de60f0-c482-4404-bf23-f3980c5580f4-10","lineNumber":10,"productId":"PART009","productName":"Hot Cocoa Mix (6 pk)","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"f8de60f0-c482-4404-bf23-f3980c5580f4-20","lineNumber":20,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"5051bb03-5cb5-4db5-891d-817167993db2","dueDate":"2026-12-17","lines":[{"lineId":"5051bb03-5cb5-4db5-891d-817167993db2-10","lineNumber":10,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":400,"received":0,"short":400}]},{"orderId":"674bf8ac-87bf-48d2-abe2-517180b987b2","dueDate":"2026-12-17","lines":[{"lineId":"674bf8ac-87bf-48d2-abe2-517180b987b2-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":70,"received":0,"short":70}]},{"orderId":"91b4326f-9f0b-4757-b95f-91506cbb0a91","dueDate":"2026-12-17","lines":[{"lineId":"91b4326f-9f0b-4757-b95f-91506cbb0a91-10","lineNumber":10,"productId":"PART011","productName":"Honey Roasted Cashews (8 oz)","unit":"Each","ordered":450,"received":0,"short":450},{"lineId":"91b4326f-9f0b-4757-b95f-91506cbb0a91-20","lineNumber":20,"productId":"PART015","productName":"Chocolate Covered Pretzels (8 oz)","unit":"Each","ordered":220,"received":0,"short":220},{"lineId":"91b4326f-9f0b-4757-b95f-91506cbb0a91-30","lineNumber":30,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":480,"received":0,"short":480}]},{"orderId":"20b86e70-4344-4735-a199-020b8d6f5f25","dueDate":"2026-12-18","lines":[{"lineId":"20b86e70-4344-4735-a199-020b8d6f5f25-10","lineNumber":10,"productId":"PART003","productName":"Butter Sugar Cookies (12 ct)","unit":"Each","ordered":250,"received":0,"short":250},{"lineId":"20b86e70-4344-4735-a199-020b8d6f5f25-20","lineNumber":20,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"20b86e70-4344-4735-a199-020b8d6f5f25-30","lineNumber":30,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":150,"received":0,"short":150}]},{"orderId":"5a92ab97-e005-4a11-bd48-b1ad692fe535","dueDate":"2026-12-18","lines":[{"lineId":"5a92ab97-e005-4a11-bd48-b1ad692fe535-10","lineNumber":10,"productId":"PART014","productName":"Cranberry Granola Bars (6 ct)","unit":"Each","ordered":490,"received":0,"short":490},{"lineId":"5a92ab97-e005-4a11-bd48-b1ad692fe535-20","lineNumber":20,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":180,"received":0,"short":180},{"lineId":"5a92ab97-e005-4a11-bd48-b1ad692fe535-30","lineNumber":30,"productId":"PART013","productName":"Caramel Popcorn Tin","unit":"Each","ordered":170,"received":0,"short":170}]},{"orderId":"e7a783d2-99cd-4118-ab56-74298915011b","dueDate":"2026-12-19","lines":[{"lineId":"e7a783d2-99cd-4118-ab56-74298915011b-10","lineNumber":10,"productId":"PART002","productName":"Peppermint Bark (8 oz)","unit":"Each","ordered":250,"received":0,"short":250},{"lineId":"e7a783d2-99cd-4118-ab56-74298915011b-20","lineNumber":20,"productId":"PART006","productName":"Shortbread Tin","unit":"Each","ordered":410,"received":0,"short":410},{"lineId":"e7a783d2-99cd-4118-ab56-74298915011b-30","lineNumber":30,"productId":"PART016","productName":"Gift Basket & Wrap Set","unit":"Each","ordered":450,"received":0,"short":450}]},{"orderId":"e77cbc63-0ab8-4797-84a0-a8820755224d","dueDate":"2026-12-22","lines":[{"lineId":"e77cbc63-0ab8-4797-84a0-a8820755224d-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":260,"received":0,"short":260},{"lineId":"e77cbc63-0ab8-4797-84a0-a8820755224d-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":280,"received":0,"short":280}]},{"orderId":"d24aed23-8dee-40d3-9f22-f8431f06c01f","dueDate":"2026-12-25","lines":[{"lineId":"d24aed23-8dee-40d3-9f22-f8431f06c01f-10","lineNumber":10,"productId":"PART005","productName":"Gingerbread House Kit","unit":"Each","ordered":370,"received":0,"short":370},{"lineId":"d24aed23-8dee-40d3-9f22-f8431f06c01f-20","lineNumber":20,"productId":"PART001","productName":"Candy Canes (12 ct)","unit":"Each","ordered":410,"received":0,"short":410},{"lineId":"d24aed23-8dee-40d3-9f22-f8431f06c01f-30","lineNumber":30,"productId":"PART010","productName":"Roasted Cinnamon Almonds (8 oz)","unit":"Each","ordered":70,"received":0,"short":70}]}]},"history":{"SUP-0001":{"completedOrders":236,"medianDays":5.0,"p90Days":9},"SUP-0002":{"completedOrders":218,"medianDays":6.0,"p90Days":9},"SUP-0003":{"completedOrders":204,"medianDays":5.0,"p90Days":8},"SUP-0004":{"completedOrders":189,"medianDays":5,"p90Days":9},"SUP-0005":{"completedOrders":199,"medianDays":6,"p90Days":9},"SUP-0006":{"completedOrders":204,"medianDays":5.0,"p90Days":8}},"weather":{"mode":"replay","status":"missing"}}},"products":[{"id":"PART003","name":"Butter Sugar Cookies (12 ct)"},{"id":"PART001","name":"Candy Canes (12 ct)"},{"id":"PART013","name":"Caramel Popcorn Tin"},{"id":"PART015","name":"Chocolate Covered Pretzels (8 oz)"},{"id":"PROD003","name":"Chocolate Deluxe Basket"},{"id":"PROD001","name":"Classic Holiday Cookie Basket"},{"id":"PART014","name":"Cranberry Granola Bars (6 ct)"},{"id":"PART008","name":"Dark Chocolate Santas"},{"id":"PROD006","name":"Fireside Snack Box"},{"id":"PART016","name":"Gift Basket & Wrap Set"},{"id":"PART004","name":"Gingerbread Cookies (10 ct)"},{"id":"PART005","name":"Gingerbread House Kit"},{"id":"PROD004","name":"Gingerbread House Kit Basket"},{"id":"PART011","name":"Honey Roasted Cashews (8 oz)"},{"id":"PART009","name":"Hot Cocoa Mix (6 pk)"},{"id":"PART007","name":"Milk Chocolate Truffles (12 ct)"},{"id":"PART012","name":"Mixed Holiday Nuts (16 oz)"},{"id":"PROD005","name":"Nutcracker Nut Sampler"},{"id":"PROD008","name":"Office Party Sharing Tray"},{"id":"PART002","name":"Peppermint Bark (8 oz)"},{"id":"PROD002","name":"Peppermint Lovers Basket"},{"id":"PART010","name":"Roasted Cinnamon Almonds (8 oz)"},{"id":"PART006","name":"Shortbread Tin"},{"id":"PROD007","name":"Winter Wonderland Grand Basket"}]}</script>
+<script>
+"use strict";
+
+const root = "/holiday-rush";
+const site = "LOC-WARE-001";
+const byId = (id) => document.getElementById(id);
+const numbers = new Intl.NumberFormat("en-US");
+const quantities = new Intl.NumberFormat("en-US", { maximumFractionDigits: 12 });
+const dates = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const clocks = new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "UTC" });
+const percent = (value) => `${value.toFixed(1)}%`;
+const state = {
+  day: "2026-12-11", suppliers: null, activeSupplier: null,
+  supplierRefresh: 0, outstandingRefresh: 0, lotRefresh: 0, weatherRefresh: 0,
+};
+
+function element(tag, value = "", style = "") {
+  const node = document.createElement(tag);
+  if (style) node.className = style;
+  if (value !== "") node.textContent = value;
+  return node;
+}
+
+function note(message, error = false) {
+  return element("p", message, error ? "empty error" : "empty");
+}
+
+function dayLabel(day) {
+  return dates.format(new Date(`${day.slice(0, 10)}T12:00:00Z`));
+}
+
+// The review build embeds a fixed set of checked responses from the demo container.
+const review = JSON.parse(byId("review-data").textContent);
+const bakery = "SUP-0002";
+
+async function read(path, query = {}) {
+  if (path === "/catalog") return { products: review.products };
+  const day = review.days[query.asOf];
+  if (!day || (query.warehouse && query.warehouse !== site)) throw new Error("Unknown review scope.");
+  if (path === "/weather" && query.source === "replay") return day.weather;
+  if (path === "/suppliers/performance") return { suppliers: day.suppliers };
+  if (path === "/suppliers/outstanding") return { orders: day.orders[query.supplier] };
+  if (path === "/suppliers/lead-times") return { leadTimes: day.history[query.supplier] };
+  if (path.startsWith("/inventory/next-lot/")) return day.lots[decodeURIComponent(path.split("/").pop())];
+  throw new Error("Unavailable in the review.");
+}
+
+function showBrief() {
+  const day = byId("as-of").value;
+  const selection = review.days[day];
+  const known = day === "2026-12-11";
+  const first = selection.orders[bakery]?.[0];
+  const button = byId("inspect-bakery");
+  button.disabled = !first;
+  const label = known ? "Supplier call" : "Planning scenario";
+  const detail = known && first
+    ? "Golden Oven is short " + numbers.format(first.lines[0].short) + " gingerbread house kits due " + dayLabel(first.dueDate) + ". Review the order before calling."
+    : "These figures use the orders and receipts in the 11 December snapshot. Future deliveries are unknown.";
+  byId("handover").replaceChildren(element("strong", label), element("span", detail));
+}
+
+byId("inspect-bakery").addEventListener("click", () => {
+  const action = byId("outstanding-" + bakery);
+  if (!action) return;
+  if (state.activeSupplier !== bakery) action.click();
+  else {
+    byId("outstanding-panel").scrollIntoView({block:"start"});
+    byId("outstanding-heading").focus({preventScroll:true});
+  }
+});
+function labelReview() {
+  byId("date-note").textContent = "Saved SCO data · No live updates";
+}
+byId("as-of").addEventListener("change", showBrief);
+document.addEventListener("DOMContentLoaded", () => byId("as-of").addEventListener("change", labelReview), { once: true });
+showBrief();
+labelReview();
+
+
+function totals(rows) {
+  return rows.reduce((sum, row) => ({
+    due: sum.due + row.dueOrders,
+    scored: sum.scored + row.scoredOrders,
+    onTime: sum.onTime + row.onTimeOrders,
+    short: sum.short + row.stillIncomplete,
+    unscored: sum.unscored + row.unscored,
+  }), { due: 0, scored: 0, onTime: 0, short: 0, unscored: 0 });
+}
+
+function renderSuppliers() {
+  const body = byId("supplier-body");
+  const message = byId("supplier-summary");
+  if (!state.suppliers) { body.replaceChildren(); return; }
+
+  const all = state.suppliers;
+  const sum = totals(all);
+  byId("on-time-rate").textContent = sum.scored ? percent(100 * sum.onTime / sum.scored) : "—";
+  byId("on-time-detail").textContent = sum.scored ? `${numbers.format(sum.onTime)} of ${numbers.format(sum.scored)} scored orders` : "No scorable orders for this date";
+  byId("short-orders").textContent = numbers.format(sum.short);
+  const matching = byId("supplier-filter").value === "incomplete" ? all.filter((row) => row.stillIncomplete > 0) : all;
+  message.textContent = !all.length ? "No orders were due by this review date." :
+    `${matching.length} of ${all.length} suppliers · ${numbers.format(sum.due)} due orders${sum.unscored ? ` · ${sum.unscored} unscored` : ""}`;
+  const ordered = [...matching].sort((left, right) => (left.onTimePercent ?? 101) - (right.onTimePercent ?? 101) || left.supplierName.localeCompare(right.supplierName));
+  const rows = ordered.map((item) => {
+    const row = element("tr");
+    const supplierName = item.supplierName || item.supplierId;
+    const name = element("th", item.stillIncomplete ? "" : supplierName);
+    name.scope = "row";
+    if (item.stillIncomplete) {
+      const button = element("button", supplierName, "supplier-detail");
+      button.type = "button";
+      button.id = `outstanding-${item.supplierId}`;
+      button.setAttribute("aria-controls", "outstanding-panel");
+      button.setAttribute("aria-label", `View outstanding orders from ${supplierName}`);
+      button.setAttribute("aria-expanded", String(item.supplierId === state.activeSupplier));
+      button.addEventListener("click", () => {
+        if (state.activeSupplier === item.supplierId) closeOutstanding(true);
+        else openOutstanding(item.supplierId, supplierName);
+      });
+      name.append(button);
+    }
+    const rate = element("td");
+    if (item.onTimePercent === null) rate.textContent = "Unscored";
+    else {
+      const meter = element("progress", "", item.onTimePercent < 80 ? "warn" : "");
+      meter.max = 100;
+      meter.value = item.onTimePercent;
+      meter.setAttribute("aria-label", `${item.supplierName} on-time rate`);
+      const text = element("span", percent(item.onTimePercent));
+      const indicator = element("div", "", "rate-cell");
+      indicator.append(meter, text);
+      rate.append(indicator);
+    }
+    row.append(name, rate, element("td", numbers.format(item.dueOrders), "num"), element("td", numbers.format(item.deliveredLate), "num"),
+      element("td", numbers.format(item.stillIncomplete), item.stillIncomplete ? "num flag" : "num"));
+    return row;
+  });
+  if (all.length && !matching.length) message.append(" · No suppliers match this filter.");
+  body.replaceChildren(...rows);
+}
+
+function closeOutstanding(restoreFocus = false) {
+  const previous = byId(`outstanding-${state.activeSupplier}`);
+  previous?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) previous?.focus();
+  state.activeSupplier = null;
+  state.outstandingRefresh += 1;
+  byId("outstanding-panel").hidden = true;
+  byId("outstanding-orders").replaceChildren();
+}
+
+function orderCard(order) {
+  const card = element("article", "", "outstanding-order");
+  const header = element("header");
+  header.append(element("h4", order.orderId), element("span", `Due ${dayLabel(order.dueDate)}`));
+  card.append(header);
+  for (const line of order.lines) {
+    const row = element("div", "", "outstanding-line");
+    row.dataset.line = line.lineId;
+    const identity = element("div", "", "outstanding-item");
+    const reference = line.lineNumber === null ? line.productId : `${line.productId} · Line ${line.lineNumber}`;
+    identity.append(element("strong", line.productName || line.productId), element("small", reference));
+    const amounts = element("dl", "", "outstanding-quantities");
+    for (const [label, value] of [["Ordered", line.ordered], ["Received", line.received], ["Still due", line.short]]) {
+      const quantity = element("div");
+      quantity.append(element("dt", label), element("dd", `${quantities.format(value)} ${line.unit}`));
+      amounts.append(quantity);
+    }
+    row.append(identity, amounts);
+    card.append(row);
+  }
+  return card;
+}
+
+async function loadLeadTimes(supplierId, day, generation) {
+  const values = byId("lead-time-values");
+  const message = byId("lead-time-status");
+  values.hidden = true;
+  values.replaceChildren();
+  message.textContent = "Reading full receipt dates.";
+  try {
+    const result = await read("/suppliers/lead-times", { warehouse: site, asOf: day, supplier: supplierId });
+    if (generation !== state.outstandingRefresh) return;
+    const { completedOrders, medianDays, p90Days } = result.leadTimes;
+    if (!completedOrders) {
+      message.textContent = "No completed due orders for this supplier on the review date.";
+      return;
+    }
+    message.textContent = "Calendar days from order placement to full receipt. P90 is shown from five completed orders.";
+    const fields = [
+      ["Completed orders", numbers.format(completedOrders)],
+      ["Median", `${numbers.format(medianDays)} days`],
+      ["90th percentile", p90Days === null ? "—" : `${numbers.format(p90Days)} days`],
+    ];
+    for (const [name, value] of fields) {
+      const item = element("div");
+      item.append(element("dt", name), element("dd", value));
+      values.append(item);
+    }
+    values.hidden = false;
+  } catch {
+    if (generation === state.outstandingRefresh) message.textContent = "Receipt history is unavailable.";
+  }
+}
+
+async function openOutstanding(supplierId, supplierName) {
+  const previous = byId(`outstanding-${state.activeSupplier}`);
+  previous?.setAttribute("aria-expanded", "false");
+  state.activeSupplier = supplierId;
+  byId(`outstanding-${supplierId}`).setAttribute("aria-expanded", "true");
+  const generation = ++state.outstandingRefresh;
+  const day = state.day;
+  const panel = byId("outstanding-panel");
+  const header = byId("outstanding-heading");
+  const message = byId("outstanding-status");
+  const orders = byId("outstanding-orders");
+  header.textContent = `${supplierName} outstanding orders`;
+  message.textContent = "Reading purchase order lines.";
+  orders.replaceChildren();
+  panel.hidden = false;
+  panel.scrollIntoView({ block: "start" });
+  header.focus({ preventScroll: true });
+  void loadLeadTimes(supplierId, day, generation);
+  try {
+    const result = await read("/suppliers/outstanding", { warehouse: site, asOf: day, supplier: supplierId });
+    if (generation !== state.outstandingRefresh) return;
+    orders.replaceChildren(...result.orders.map(orderCard));
+    if (document.activeElement === header) panel.scrollIntoView({ block: "start" });
+    const count = result.orders.length;
+    message.textContent = count ? `${count} purchase ${count === 1 ? "order" : "orders"} · As of ${dayLabel(day)}` : "No orders are outstanding on this review date.";
+  } catch {
+    if (generation === state.outstandingRefresh) message.textContent = "Order details are unavailable. Reopen the supplier to retry.";
+  }
+}
+
+async function refreshSuppliers() {
+  const generation = ++state.supplierRefresh;
+  closeOutstanding();
+  state.suppliers = null;
+  renderSuppliers();
+  byId("on-time-rate").textContent = "—";
+  byId("on-time-detail").textContent = "Reading due orders";
+  byId("short-orders").textContent = "—";
+  byId("supplier-summary").textContent = "Reading due purchase orders.";
+  try {
+    const result = await read("/suppliers/performance", { warehouse: site, asOf: state.day });
+    if (generation !== state.supplierRefresh) return;
+    state.suppliers = result.suppliers;
+    renderSuppliers();
+  } catch {
+    if (generation !== state.supplierRefresh) return;
+    state.suppliers = null;
+    renderSuppliers();
+    byId("supplier-summary").textContent = "Supplier data is unavailable. Select the review date again to retry.";
+    byId("on-time-rate").textContent = "—";
+    byId("on-time-detail").textContent = "Supplier data unavailable";
+    byId("short-orders").textContent = "—";
+  }
+}
+
+const lotLabels = {
+  eligible: "Eligible",
+  insideShipWindow: "Inside hold window",
+  expired: "Already expired",
+  noStock: "No available units",
+  held: "Held by status",
+  missingExpiry: "Expiry missing",
+  invalidReservation: "Reservation mismatch",
+};
+
+function renderLot(data) {
+  const result = byId("lot-result");
+  result.dataset.status = data.status;
+  result.dataset.product = data.productId;
+  const cutoff = element("p", `Hold through ${dayLabel(data.holdThrough)} · 21 days from review date`, "lot-meta");
+  if (data.selected) {
+    const lot = data.selected;
+    const head = element("div", "", "lot-line");
+    head.append(element("strong", `${numbers.format(lot.availableQuantity)} ${lot.unit === "Each" ? "units" : lot.unit.toLowerCase()} available`),
+      element("span", `Expires ${dayLabel(lot.expirationTimestamp)}`, "pill"));
+    const identification = lot.lotNumber ? `Lot ${lot.lotNumber}` : `Source record ${lot.recordUid}`;
+    result.replaceChildren(head, cutoff, element("span", identification, "source-id"));
+  } else {
+    result.replaceChildren(element("strong", "No eligible lot"), cutoff,
+      element("p", "Verify stock or choose another product before releasing this item.", "lot-meta"));
+  }
+  const reasons = Object.entries(lotLabels).filter(([key]) => data.lots[key] || key === "eligible");
+  const counts = reasons.map(([key, title]) => {
+    const item = element("div");
+    item.append(element("dt", title), element("dd", data.lots[key]));
+    return item;
+  });
+  byId("lot-counts").replaceChildren(...counts);
+  byId("lot-counts").hidden = false;
+}
+
+async function refreshLot() {
+  const product = byId("product");
+  if (product.disabled) return;
+  const generation = ++state.lotRefresh;
+  const result = byId("lot-result");
+  result.dataset.status = "loading";
+  delete result.dataset.product;
+  result.replaceChildren(note("Evaluating stock for the selected product."));
+  byId("lot-counts").hidden = true;
+  try {
+    const lot = await read(`/inventory/next-lot/${encodeURIComponent(product.value)}`, { warehouse: site, asOf: state.day });
+    if (generation === state.lotRefresh) renderLot(lot);
+  } catch {
+    if (generation !== state.lotRefresh) return;
+    byId("lot-result").dataset.status = "error";
+    byId("lot-result").replaceChildren(note("Unable to evaluate the lot. Recheck the product or review date.", true));
+    byId("lot-counts").hidden = true;
+  }
+}
+
+function renderWeather(data) {
+  const box = byId("weather-result");
+  const isReplay = data.mode === "replay";
+  const fresh = isReplay || (data.observedAt && Date.now() - Date.parse(data.observedAt) <= 3 * 60 * 60 * 1000);
+  const label = isReplay ? "Synthetic scenario replay" : "U.S. National Weather Service";
+  if (data.status === "missing") {
+    byId("humidity-summary").textContent = "—";
+    byId("humidity-summary-note").textContent = "No reading in this source";
+    box.replaceChildren(note(isReplay ? "The replay has no readings on this date." : "No recent NWS observation has been collected for this demo."));
+    return;
+  }
+  const text = percent(data.currentRh);
+  const stateLabel = !fresh ? "Last reading is stale" : data.status === "elevated" ? "Elevated outdoors" : "Below the alert level";
+  byId("humidity-summary").textContent = text;
+  byId("humidity-summary-note").textContent = fresh ? label : "Stale NWS observation";
+  const strip = element("div", "", "weather-reading");
+  strip.append(element("strong", text), element("span", stateLabel, !fresh || data.status === "elevated" ? "pill warn" : "pill"));
+
+  const readings = [...data.readings].reverse();
+  const plot = element("div", "", "plot");
+  plot.setAttribute("role", "img");
+  plot.setAttribute("aria-label", `Outdoor humidity observations in UTC. ${readings.map((row) => `${clocks.format(new Date(row.at))} ${percent(row.rh)}`).join(", ")}. Alert line at ${data.openAt} percent.`);
+  for (const row of readings) {
+    const mark = element("span", "", `plot-bar${row.rh >= data.openAt ? " elevated" : ""}`);
+    mark.style.setProperty("--rh", `${row.rh}%`);
+    mark.title = `${clocks.format(new Date(row.at))} UTC · ${percent(row.rh)}`;
+    plot.append(mark);
+  }
+  const times = element("div", "", "plot-label");
+  times.append(element("span", `${clocks.format(new Date(readings[0].at))} UTC`), element("span", `Alert at ${data.openAt}%`),
+    element("span", `${clocks.format(new Date(data.observedAt))} UTC`));
+  const source = element("p", `${label} · ${dayLabel(data.observedAt)}`, "weather-source");
+  box.replaceChildren(strip, plot, times, source);
+  if (data.issueUid) {
+    const action = element("div", "", "weather-alert");
+    action.append(element("strong", data.issueStatus === "open" ? "SCO issue open" : "Most recent SCO issue"),
+      element("span", "Confirm indoor humidity and inspect draft-prone storage zones."), element("span", data.issueUid, "source-id"));
+    box.append(action);
+  }
+}
+
+async function refreshWeather() {
+  const generation = ++state.weatherRefresh;
+  byId("humidity-summary").textContent = "—";
+  byId("humidity-summary-note").textContent = "Reading source";
+  byId("weather-result").replaceChildren(note("Reading the selected weather source."));
+  try {
+    const body = await read("/weather", { source: byId("weather-source").value, asOf: state.day });
+    if (generation === state.weatherRefresh) renderWeather(body);
+  } catch {
+    if (generation !== state.weatherRefresh) return;
+    byId("humidity-summary").textContent = "—";
+    byId("humidity-summary-note").textContent = "Weather feed unavailable";
+    byId("weather-result").replaceChildren(note("Weather history is unavailable. Switch sources to retry.", true));
+  }
+}
+
+async function useCatalog() {
+  const select = byId("product");
+  try {
+    const catalog = await read("/catalog");
+    select.replaceChildren(...catalog.products.map(({ id, name }) => new Option(`${name} · ${id}`, id)));
+    if (!select.options.length) { select.append(new Option("No products")); return; }
+    if (catalog.products.some((product) => product.id === "PART004")) select.value = "PART004";
+    select.disabled = false;
+    await refreshLot();
+  } catch {
+    select.replaceChildren(new Option("Catalog unavailable"));
+    byId("lot-result").replaceChildren(note("Unable to load the product catalog.", true));
+  }
+}
+
+function refreshDate() {
+  const value = byId("as-of").value;
+  if (!value) {
+    byId("date-note").textContent = `Showing ${dayLabel(state.day)} while this field is empty`;
+    return;
+  }
+  state.day = value;
+  byId("date-note").textContent = value === "2026-12-11" ? "CrunchCo contest snapshot" : `Review as of ${dayLabel(value)}`;
+  refreshLot();
+  refreshSuppliers();
+  refreshWeather();
+}
+
+byId("as-of").addEventListener("change", refreshDate);
+byId("product").addEventListener("change", refreshLot);
+byId("weather-source").addEventListener("change", refreshWeather);
+byId("supplier-filter").addEventListener("change", renderSuppliers);
+byId("close-outstanding").addEventListener("click", () => closeOutstanding(true));
+byId("outstanding-panel").addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeOutstanding(true);
+});
+byId("show-incomplete").addEventListener("click", () => {
+  byId("supplier-filter").value = "incomplete";
+  renderSuppliers();
+  byId("suppliers").scrollIntoView();
+  byId("supplier-filter").focus({ preventScroll: true });
+});
+
+useCatalog();
+refreshSuppliers();
+refreshWeather();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+.brief {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 15px;
+  padding: 14px 16px;
+  background: #e3ece1;
+  color: var(--pine);
+  border-left: 4px solid var(--green);
+  border-radius: 3px 12px 12px 3px;
+  font-size: 14px;
+}
+.brief strong { display: block; margin-bottom: 2px; }
+.brief button {
+  flex: none;
+  font-weight: 650;
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: var(--pine);
+  color: white;
+  cursor: pointer;
+}
+.brief button:hover { background: var(--green); }
+.brief button:disabled { display: none; }
+.replay-label { font-size: 12px; color: var(--muted); }
+.date-control select { width: 100%; }
+@media (max-width: 720px) {
+  .brief { align-items: start; flex-direction: column; gap: 10px; font-size: 13px; }
+  .brief button { min-height: 42px; }
+  .date-control { width: 100%; }
+}
+@media (min-width: 566px) and (max-width: 720px) {
+  .date-control { width: 225px; flex-shrink: 0; }
+}
